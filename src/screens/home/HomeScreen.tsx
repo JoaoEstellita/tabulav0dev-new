@@ -135,6 +135,20 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const [selectedArea, setSelectedArea] = useState<any>(null)
   const [modalVisible, setModalVisible] = useState(false)
+
+  /**
+   * Já tocou em algo da tela nesta sessão.
+   *
+   * ⚠️ O ASTRÓLOGO ENTRA DEPOIS DA DÚVIDA, não antes dela. O rosto dele ficava
+   * no canto desde o primeiro instante, sobre uma tela que a pessoa ainda não
+   * leu — oferecendo resposta para uma pergunta que ela não fez. Quem abre um
+   * detalhe já está perguntando algo; é aí que o convite passa a fazer sentido.
+   *
+   * ⚠️ NÃO PERSISTE entre aberturas do app, de propósito. Guardar isso faria o
+   * botão voltar a ser permanente a partir do segundo dia, que é exatamente o
+   * que se quis desfazer.
+   */
+  const [jaExplorou, setJaExplorou] = useState(false)
   // A roda (SVG pesado) monta logo após a Home abrir, pra não atrasar a 1ª pintura.
   // InteractionManager pode nunca resolver se algo fica animando na tela, então há
   // um fallback por tempo — garante que a roda aparece de qualquer forma.
@@ -243,6 +257,7 @@ export default function HomeScreen() {
       ...areaData
     })
     setModalVisible(true)
+    setJaExplorou(true)
   }, [])
 
 
@@ -696,10 +711,20 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* ⚠️ O botão fica DEPOIS da frase e antes dos blocos — exatamente onde
-            a parte reordenável começa. No cabeçalho ele seria confundido com
-            configuração do app inteiro; aqui o alcance dele é visível. */}
-        <View style={styles.organizarLinha}>
+        {/* ⚠️ UMA LINHA PARA OS DOIS CONTROLES, e não duas empilhadas.
+            "Organizar" e "Roda/Fichas" viviam em alturas diferentes da tela,
+            cada um na sua linha, e juntos comiam ~44px de altura antes de
+            qualquer conteúdo aparecer — numa tela cuja primeira dobra é o que
+            a pessoa abre o app para ver.
+
+            Eles não têm o mesmo escopo (um reordena os blocos, o outro troca a
+            visão do status) e por isso estavam separados. Mas os dois são
+            CONTROLE DA TELA, não conteúdo dela, e é essa a distinção que o
+            olho faz primeiro: uma barra de controles lida como uma coisa só.
+
+            ⚠️ O de visão só aparece com o bloco de status visível — ele
+            controla aquele bloco, e sem ele não controlaria nada. */}
+        <View style={styles.controlesLinha}>
           <Pressable
             onPress={() => setOrganizandoHome(true)}
             accessibilityRole="button"
@@ -715,6 +740,40 @@ export default function HomeScreen() {
               {tl('Organizar', 'Arrange', 'Organizar', 'Organizza')}
             </Text>
           </Pressable>
+
+          {/* ⚠️ O botão leva TEXTO, não só ícone. A primeira versão eram dois
+              ícones cinza de 15px, e ninguém descobriria que há outra visão
+              ali — ícone sozinho não diz o que faz nem que existe algo do
+              outro lado. Com a palavra do destino ("Fichas" / "Roda") ele
+              anuncia para onde vai. */}
+          {ordemDaHome.includes('status') ? (
+            <Pressable
+              onPress={alternarVisao}
+              accessibilityRole="button"
+              accessibilityState={{ selected: visaoDeStatus === 'fichas' }}
+              accessibilityLabel={
+                visaoDeStatus === 'roda'
+                  ? tl('Ver em fichas', 'See as cards', 'Ver en fichas', 'Vedi a schede')
+                  : tl('Ver na roda', 'See as wheel', 'Ver en rueda', 'Vedi a ruota')
+              }
+              hitSlop={10}
+              style={({ pressed }) => [
+                styles.statusSeta,
+                pressed && { backgroundColor: 'rgba(155,180,232,0.18)', borderColor: '#9BB4E8' },
+              ]}
+            >
+              <Ionicons
+                name={visaoDeStatus === 'roda' ? 'grid-outline' : 'pie-chart-outline'}
+                size={14}
+                color="#C7D2E8"
+              />
+              <Text style={styles.statusSetaTexto}>
+                {visaoDeStatus === 'roda'
+                  ? tl('Fichas', 'Cards', 'Fichas', 'Schede')
+                  : tl('Roda', 'Wheel', 'Rueda', 'Ruota')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <OrganizarHome
@@ -831,44 +890,10 @@ export default function HomeScreen() {
                     A seta nao e decoracao: sem um alvo visivel, ninguem descobre
                     que ha outra visao. Fica na linha do titulo, que e onde o olho
                     ja passa antes de ler o conteudo. */}
-                {/* ⚠️ SEM TÍTULO, a pedido — a Home acumulou cabeçalho demais.
-                    A linha fica, porque o botão de alternar mora nela; ele é o
-                    único jeito de descobrir que há outra visão. */}
-                <View style={styles.statusCabecalho}>
-                  {/* ⚠️ O botão leva TEXTO, não só ícone.
-                      A primeira versão eram dois ícones cinza de 15px, e ninguém
-                      descobriria que há outra visão ali — ícone sozinho não diz o
-                      que faz nem que existe algo do outro lado. Com a palavra do
-                      destino ("Fichas" / "Roda") ele anuncia para onde vai, e a
-                      borda o faz parecer o botão que é. */}
-                  <Pressable
-                    onPress={alternarVisao}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: visaoDeStatus === 'fichas' }}
-                    accessibilityLabel={
-                      visaoDeStatus === 'roda'
-                        ? tl('Ver em fichas', 'See as cards', 'Ver en fichas', 'Vedi a schede')
-                        : tl('Ver na roda', 'See as wheel', 'Ver en rueda', 'Vedi a ruota')
-                    }
-                    hitSlop={10}
-                    style={({ pressed }) => [
-                      styles.statusSeta,
-                      pressed && { backgroundColor: 'rgba(155,180,232,0.18)', borderColor: '#9BB4E8' },
-                    ]}
-                  >
-                    <Ionicons
-                      name={visaoDeStatus === 'roda' ? 'grid-outline' : 'pie-chart-outline'}
-                      size={14}
-                      color="#C7D2E8"
-                    />
-                    <Text style={styles.statusSetaTexto}>
-                      {visaoDeStatus === 'roda'
-                        ? tl('Fichas', 'Cards', 'Fichas', 'Schede')
-                        : tl('Roda', 'Wheel', 'Rueda', 'Ruota')}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={13} color="#C7D2E8" />
-                  </Pressable>
-                </View>
+                {/* ⚠️ SEM CABEÇALHO. A linha existia só para segurar o botão de
+                    alternar visão, que subiu para a barra de controles — o que
+                    restava era um vão de 10px de margem acima da roda, que
+                    empurrava o conteúdo para baixo sem dizer nada. */}
 
                 {visaoDeStatus === 'roda' ? (
                   <RodaDeStatus eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
@@ -1033,7 +1058,7 @@ export default function HomeScreen() {
         bottom={Platform.OS === 'ios' ? 94 : 88}
         onPress={() => (scrollRef.current as any)?.scrollTo({ y: 0, animated: true })}
       />
-      <AstrologerFab />
+      <AstrologerFab visivel={jaExplorou} />
 
       {/* ?? MODAL DE DETALHES DA \u00C1REA */}
       <SubscriptionIntroModal
@@ -1354,13 +1379,6 @@ const styles = StyleSheet.create({
   // A linha que dá título ao bloco de status e carrega a seta de alternância.
   // Sem o título a linha carrega só o botão, então ele vai para a direita —
   // mesma borda do "Organizar", que fica logo acima.
-  statusCabecalho: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 14,
-    marginBottom: 10,
-  },
   // ⚠️ Borda e fundo para o botão PARECER botão. Sem eles era texto cinza
   // solto ao lado do título, indistinguível de rótulo. O hitSlop de 10 por
   // volta leva a área de toque acima dos 44pt mesmo com o chip sendo baixo.
@@ -1384,7 +1402,16 @@ const styles = StyleSheet.create({
   },
   // Alinhado à direita: é um controle discreto, não um título. À esquerda
   // competiria com o começo de cada bloco pela atenção.
-  organizarLinha: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 14, marginBottom: 6 },
+  // ⚠️ `flex-end` com `gap`: os dois controles ficam à direita, juntos, e o
+  // lado esquerdo vazio é o respiro que os separa do conteúdo.
+  controlesLinha: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    marginBottom: 8,
+  },
   organizarBtn: {
     flexDirection: 'row',
     alignItems: 'center',

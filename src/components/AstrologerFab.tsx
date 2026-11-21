@@ -20,7 +20,13 @@ import { getAstrologerUnread } from '../services/AstrologerChatService'
  * ensina o olho a ignorar aquele canto. Quem tem de chamar atenção é o badge
  * vermelho, e ele só aparece quando há mensagem esperando.
  */
-export default function AstrologerFab() {
+/**
+ * ⚠️ `visivel` É UM PEDIDO, NÃO UMA ORDEM. Com mensagem não-lida esperando, o
+ * botão aparece de qualquer jeito: escondê-lo deixaria o badge invisível, e
+ * uma proativa que ninguém vê é pior do que proativa nenhuma — o app teria
+ * gastado o envio para nada e a pessoa nunca saberia que foi procurada.
+ */
+export default function AstrologerFab({ visivel = true }: { visivel?: boolean }) {
   const navigation = useNavigation<any>()
   const isFocused = useIsFocused()
   const [unread, setUnread] = useState(0)
@@ -37,6 +43,9 @@ export default function AstrologerFab() {
     setUnread(0)
     navigation.navigate('AstrologerChat')
   }, [navigation])
+
+  // Sem nada a dizer e sem convite da tela: o canto fica livre.
+  if (!visivel && unread === 0) return null
 
   return (
     <TouchableOpacity

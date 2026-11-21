@@ -58,18 +58,6 @@ export default function TourOverlay() {
     return () => { timers.current.forEach(clearTimeout); timers.current = [] }
   }, [index, active]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!step) return null
-
-  const { width: SW, height: SH } = Dimensions.get('window')
-  const hole = rect
-    ? { x: Math.max(0, rect.x - PAD), y: Math.max(0, rect.y - PAD), w: rect.w + PAD * 2, h: rect.h + PAD * 2 }
-    : null
-  // Balão: abaixo do buraco se couber; senão acima; sem buraco, centralizado.
-  const balloonBelow = hole ? hole.y + hole.h + 180 < SH : true
-  const balloonTop = !hole ? SH / 2 - 90 : balloonBelow ? hole.y + hole.h + 12 : Math.max(40, hole.y - 172)
-
-  const isLast = index >= steps.length - 1
-
   // Botão voltar do aparelho fecha o guia em vez de sair do app. Sem isto, a
   // pessoa que quer apenas se livrar do tour é jogada para fora do aplicativo —
   // o reflexo de voltar é o primeiro que todo mundo tenta.
@@ -81,6 +69,18 @@ export default function TourOverlay() {
     })
     return () => sub.remove()
   }, [active, stop])
+
+  if (!step) return null
+
+  const { width: SW, height: SH } = Dimensions.get('window')
+  const hole = rect
+    ? { x: Math.max(0, rect.x - PAD), y: Math.max(0, rect.y - PAD), w: rect.w + PAD * 2, h: rect.h + PAD * 2 }
+    : null
+  // Balão: abaixo do buraco se couber; senão acima; sem buraco, centralizado.
+  const balloonBelow = hole ? hole.y + hole.h + 180 < SH : true
+  const balloonTop = !hole ? SH / 2 - 90 : balloonBelow ? hole.y + hole.h + 12 : Math.max(40, hole.y - 172)
+
+  const isLast = index >= steps.length - 1
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
