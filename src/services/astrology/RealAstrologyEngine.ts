@@ -1,12 +1,12 @@
 ﻿/**
- * Ã°Å¸Å’Å¸ REAL ASTROLOGY ENGINE Ã°Å¸Å’Å¸
+ * 🌟 REAL ASTROLOGY ENGINE 🌟
  * 
- * Sistema de cÃƒÂ¡lculos astrolÃƒÂ³gicos com dados REAIS usando:
- * - Astronomy Engine: PrecisÃƒÂ£o NASA para posiÃƒÂ§ÃƒÂµes planetÃƒÂ¡rias
- * - Ephemeris: CÃƒÂ¡lculos astronÃƒÂ´micos profissionais
- * - Algoritmos astrolÃƒÂ³gicos tradicionais
+ * Sistema de cálculos astrológicos com dados REAIS usando:
+ * - Astronomy Engine: Precisão NASA para posições planetárias
+ * - Ephemeris: Cálculos astronômicos profissionais
+ * - Algoritmos astrológicos tradicionais
  * 
- * GARANTIA: Dados 100% reais, sem simulaÃƒÂ§ÃƒÂµes ou aproximaÃƒÂ§ÃƒÂµes
+ * GARANTIA: Dados 100% reais, sem simulações ou aproximações
  */
 
 import { Platform } from 'react-native'
@@ -24,19 +24,19 @@ import { normalizeHouseSystem } from '../../astro/houseSystem'
 import { translatePlanetPT } from '../../utils/astro/pt'
 import { getPlanetHouse } from '../../astro/houses.math'
 import { effectiveOrb } from '../../astro/aspect-config'
-// Removido Ephemeris nÃƒÂ£o utilizado
+// Removido Ephemeris não utilizado
 
 export interface RealPlanetPosition {
   name: string
-  longitude: number // Graus eclÃƒÂ­pticos (0-360)
+  longitude: number // Graus eclípticos (0-360)
   latitude: number
-  distance: number // UA (Unidades AstronÃƒÂ´micas)
+  distance: number // UA (Unidades Astronômicas)
   speed: number // Graus por dia
   sign: string // Signo zodiacal
   degree: number // Grau dentro do signo (0-30)
-  house: number // Casa astrolÃƒÂ³gica (1-12)
+  house: number // Casa astrológica (1-12)
   isRetrograde: boolean
-  // Ã°Å¸Å’Å¸ NOVO: Status planetÃƒÂ¡rio integrado
+  // 🌟 NOVO: Status planetário integrado
   planetaryStatus?: PlanetaryStatus
   prevLongitude?: number
   prevSpeed?: number
@@ -45,10 +45,10 @@ export interface RealPlanetPosition {
 export interface RealAspect {
   planet1: string
   planet2: string
-  type: string // conjunÃƒÂ§ÃƒÂ£o, oposiÃƒÂ§ÃƒÂ£o, trÃƒÂ­gono, quadratura, sextil
-  orb: number // DiferenÃƒÂ§a em graus do aspecto exato
-  isApplying: boolean // Se o aspecto estÃƒÂ¡ se formando ou se separando
-  strength: number // ForÃƒÂ§a do aspecto (0-100)
+  type: string // conjunção, oposição, trígono, quadratura, sextil
+  orb: number // Diferença em graus do aspecto exato
+  isApplying: boolean // Se o aspecto está se formando ou se separando
+  strength: number // Força do aspecto (0-100)
   window?: { start?: string; exact?: string; end?: string; days?: number }
 }
 
@@ -56,13 +56,13 @@ export interface RealAspect {
 export interface ElementalAnalysis {
   fire: number    // Ã°Å¸â€Â¥ Planetas em signos de fogo
   earth: number   // Ã°Å¸Å’Â Planetas em signos de terra  
-  air: number     // Ã°Å¸â€™Â¨ Planetas em signos de ar
-  water: number   // Ã°Å¸â€™Â§ Planetas em signos de ÃƒÂ¡gua
+  air: number     // 💨 Planetas em signos de ar
+  water: number   // 💧 Planetas em signos de água
 }
 
-// Ã¢Å¡Â¡ Analise de modalidades
+// ⚡ Analise de modalidades
 export interface ModalityAnalysis {
-  cardinal: number  // Ã¢Å¡Â¡ Planetas em signos cardinais
+  cardinal: number  // ⚡ Planetas em signos cardinais
   fixed: number     // Ã°Å¸â€â€™ Planetas em signos fixos
   mutable: number   // Ã°Å¸â€â€ž Planetas em signos mutÃƒÂ¡veis
 }
@@ -78,7 +78,7 @@ export interface HouseAspect {
   window?: { start?: string; exact?: string; end?: string; days?: number }
 }
 
-// Ã°Å¸â€œÅ  ComparaÃƒÂ§ÃƒÂ£o Completa de Planetas
+// 📊 Comparação Completa de Planetas
 export interface PlanetComparison {
   name: string
   natal: {
@@ -101,7 +101,7 @@ export interface PlanetComparison {
   houseAspects: HouseAspect[]
 }
 
-// Ã°Å¸Å’Å¸ Resumo da Carta
+// 🌟 Resumo da Carta
 export interface ChartSummary {
   elemental: {
     natal: ElementalAnalysis
@@ -115,7 +115,7 @@ export interface ChartSummary {
   }
 }
 
-// Ã°Å¸Å’Å¸ NOVO: AnÃƒÂ¡lise de Status PlanetÃƒÂ¡rios
+// 🌟 NOVO: Análise de Status Planetários
 export interface PlanetaryStatusAnalysis {
   overallScore: number
   overallLevel: PlanetaryStatusLevel
@@ -135,7 +135,7 @@ export interface RealAstrologyData {
   timestamp: string
   planets: RealPlanetPosition[]
   aspects: RealAspect[]
-  houses: number[] // CÃƒÂºspides das casas
+  houses: number[] // Cúspides das casas
   ascendant: number
   midheaven: number
   housesApproximate?: boolean
@@ -148,7 +148,7 @@ export interface RealAstrologyData {
     lunarPhase: {
       name: 'Nova' | 'Crescente' | 'Cheia' | 'Minguante'
       waxing: boolean
-      elongation: number // 0..180 distÃƒÂ¢ncia Sol-Lua
+      elongation: number // 0..180 distância Sol-Lua
     }
   }
   collectiveWeekly?: { key: string, keyAspects: Array<RealAspect & { orbAllowed?: number; relSpeed?: number; windowDays?: number }> }
@@ -198,20 +198,20 @@ export interface RealAstrologyData {
       mainPlanets: string[]
     }
   }
-  // Ã°Å¸Å’Å¸ NOVAS FUNCIONALIDADES GRATUITAS
-  natalPlanets: RealPlanetPosition[] // PosiÃƒÂ§ÃƒÂµes natais
+  // 🌟 NOVAS FUNCIONALIDADES GRATUITAS
+  natalPlanets: RealPlanetPosition[] // Posições natais
   natalAscendant: number // Ascendente natal
-  natalMidheaven: number // Meio do CÃƒÂ©u natal
+  natalMidheaven: number // Meio do Céu natal
   natalNorthNode?: number // Nódulo Norte natal (nó médio, longitude eclíptica em graus)
   currentNorthNode?: number // Nódulo Norte em trânsito (nó médio na data atual)
   natalHousesApproximate?: boolean
   natalHouses?: number[]
-  planetComparisons: PlanetComparison[] // ComparaÃƒÂ§ÃƒÂ£o natal vs atual
+  planetComparisons: PlanetComparison[] // Comparação natal vs atual
   chartSummary: ChartSummary // Resumo elemental e modalidades
   houseAspects: HouseAspect[] // Aspectos com casas
-  // Ã°Å¸Å’Å¸ NOVO: AnÃƒÂ¡lise completa de status planetÃƒÂ¡rios
+  // 🌟 NOVO: Análise completa de status planetários
   planetaryStatusAnalysis?: PlanetaryStatusAnalysis
-  // Ã°Å¸Â§Â­ Logs estruturados para UI (detalhamento por ÃƒÂ¡rea)
+  // 🧭 Logs estruturados para UI (detalhamento por área)
   debug?: {
     lifeAreas: {
       [area: string]: {
@@ -404,12 +404,12 @@ export class RealAstrologyEngine {
   }
 
   /**
-   * Calcula dados astrolÃƒÂ³gicos REAIS para uma data e local especÃƒÂ­ficos
+   * Calcula dados astrológicos REAIS para uma data e local específicos
    */
   static async calculateRealAstrology(
     birthDate: string, // YYYY-MM-DD
     birthTime: string, // HH:MM
-    latitude: number,  // localizaÃƒÂ§ÃƒÂ£o ATUAL para casas do momento
+    latitude: number,  // localização ATUAL para casas do momento
     longitude: number,
     currentDate?: Date,
   options?: { houseSystem?: HouseSystem; natalLat?: number; natalLon?: number }
@@ -417,7 +417,7 @@ export class RealAstrologyEngine {
     console.log('Ã°Å¸â€Â¬ Iniciando cÃƒÂ¡lculos astrolÃƒÂ³gicos REAIS...')
     
     const date = currentDate || new Date()
-    // Converter hora local de nascimento em UTC usando IANA (se disponÃƒÂ­vel), caso contrÃƒÂ¡rio, fallback para aprox.
+    // Converter hora local de nascimento em UTC usando IANA (se disponível), caso contrário, fallback para aprox.
     let resolvedTz: { offsetSec: number; timeZoneId?: string } | null = null
     const birthDateTime = await (async () => {
       try {
@@ -425,7 +425,7 @@ export class RealAstrologyEngine {
         const [hh, mm] = birthTime.split(':').map(n => parseInt(n, 10))
         const natalLat = (typeof options?.natalLat === 'number') ? options.natalLat : latitude
         const natalLon = (typeof options?.natalLon === 'number') ? options.natalLon : longitude
-        // Usar meio-dia UTC para resolver TZ histÃƒÂ³rico e evitar bordas de alteraÃƒÂ§ÃƒÂ£o de DST
+        // Usar meio-dia UTC para resolver TZ histórico e evitar bordas de alteração de DST
         const ts = Math.floor(Date.UTC(y, (m - 1), d, 12, 0, 0) / 1000)
         const { getTimezoneData } = await import('../timezone/TimezoneService')
         const tzData = await getTimezoneData(natalLat, natalLon, ts)
@@ -456,14 +456,14 @@ export class RealAstrologyEngine {
     })()
     
     try {
-      // 1-2. TENTAR BACKEND PRECISO: posiÃƒÂ§ÃƒÂµes + casas + pacote natal
+      // 1-2. TENTAR BACKEND PRECISO: posições + casas + pacote natal
       let realPlanets: RealPlanetPosition[]
       let houses: HouseMeta
       let natalPlanets: RealPlanetPosition[]
       let natalHouses: HouseMeta
 
       try {
-        // Enviar horÃƒÂ¡rio LOCAL de nascimento e TZ resolvido para unificar conversÃƒÂ£o no backend
+        // Enviar horário LOCAL de nascimento e TZ resolvido para unificar conversão no backend
         const natalLocalStr = `${birthDate}T${birthTime}:00`
         const natalTimezone = (resolvedTz as any)?.timeZoneId || undefined
         const bundle = await this.fetchBackendBundle(date, birthDateTime, latitude, longitude, {
@@ -475,9 +475,9 @@ export class RealAstrologyEngine {
         realPlanets = bundle.current.planets
         houses = bundle.current.houses
         natalHouses = bundle.natal.houses
-        // NÃƒÂ£o reatribuir se o backend jÃƒÂ¡ enviou as casas dos natais; confiar no backend para consistÃƒÂªncia 1:1
+        // Não reatribuir se o backend já enviou as casas dos natais; confiar no backend para consistência 1:1
         natalPlanets = bundle.natal.planets
-        console.log('Ã¢Å“â€¦ Backend astro bundle utilizado (posiÃƒÂ§ÃƒÂµes + casas + natal)')
+        console.log('✅ Backend astro bundle utilizado (posições + casas + natal)')
       } catch (_e) {
         if (!this.canUseLocalFallback()) {
           throw new Error('Backend astrology bundle unavailable and local fallback disabled in production')
@@ -496,11 +496,11 @@ export class RealAstrologyEngine {
         console.log('Ã¢Å¡Â Ã¯Â¸Â Fallback local utilizado (posiÃƒÂ§ÃƒÂµes + casas)')
       }
 
-      console.log(`Ã¢Å“â€¦ Calculadas ${realPlanets.length} posiÃƒÂ§ÃƒÂµes planetÃƒÂ¡rias reais`)
-      console.log('Ã¢Å“â€¦ Casas astrolÃƒÂ³gicas disponÃƒÂ­veis')
+      console.log(`✅ Calculadas ${realPlanets.length} posições planetárias reais`)
+      console.log('✅ Casas astrológicas disponíveis')
 
       // 3. CÃƒÂLCULO REAL DOS ASPECTOS
-      // Antes de aspectos, precisamos atribuir casas aos planetas com base nas cÃƒÂºspides
+      // Antes de aspectos, precisamos atribuir casas aos planetas com base nas cúspides
       const planetsWithHouses = this.assignHouses(realPlanets, this.normalizeHouseMeta(houses))
       if (process.env.NODE_ENV !== 'production') {
         try {
@@ -538,7 +538,7 @@ export class RealAstrologyEngine {
           window: windowInfo
         }
       })
-      console.log(`Ã¢Å“â€¦ Aspectos Coletivos calculados: ${aspectsCurrentTT.length}`)
+      console.log(`✅ Aspectos Coletivos calculados: ${aspectsCurrentTT.length}`)
 
       // Ã°Å¸Å’Å¸ NOVO: CÃƒÂLCULO DE STATUS PLANETÃƒÂRIOS
       const planetsWithStatus = planetsWithHouses.map(planet => {
@@ -557,7 +557,7 @@ export class RealAstrologyEngine {
           planetaryStatus
         }
       })
-      console.log(`Ã¢Å“â€¦ Status planetÃƒÂ¡rios calculados para ${planetsWithStatus.length} planetas`)
+      console.log(`✅ Status planetários calculados para ${planetsWithStatus.length} planetas`)
 
       // ÃƒÂndice Coletivo + fase lunar (cache por dia UTC)
       const dayKey = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())).toISOString().slice(0,10)
@@ -567,7 +567,7 @@ export class RealAstrologyEngine {
         RealAstrologyEngine._collectiveCache.set(dayKey, collective)
       }
 
-      // PrÃƒÂ©Ã¢â‚¬â€˜cÃƒÂ¡lculo semanal e mensal Coletivo (cache): guardar snapshot representativo
+      // Pré‑cálculo semanal e mensal Coletivo (cache): guardar snapshot representativo
       let weekKey: string | undefined
       let monthKey: string | undefined
       try {
@@ -590,7 +590,7 @@ export class RealAstrologyEngine {
         }
       } catch {}
 
-      // Aspectos Pessoais (TÃ¢â€ â€™N) Ã¢â‚¬â€œ detectAspects deve manter planet1 do primeiro conjunto (trÃƒÂ¢nsitos)
+      // Aspectos Pessoais (T→N) – detectAspects deve manter planet1 do primeiro conjunto (trânsitos)
       const natalSetForAspects = [
         ...natalPlanets.map(p => ({ name: p.name, longitude: p.longitude, speed: 0 })),
         { name: 'Asc', longitude: natalHouses.ascendant, speed: 0 },
@@ -603,7 +603,7 @@ export class RealAstrologyEngine {
         natalSetForAspects,
         aspectsConfig
       )
-      console.log(`Ã¢Å“â€¦ Aspectos Pessoais calculados: ${aspectsTransitsToNatalTN.length}`)
+      console.log(`✅ Aspectos Pessoais calculados: ${aspectsTransitsToNatalTN.length}`)
       // Aspectos Natais×Natais (N×N) — carta natal estática
       const aspectsNatalToNatal = detectAspects(
         natalSetForAspects,
@@ -622,28 +622,28 @@ export class RealAstrologyEngine {
       const level = avg >= 80 ? 'excelente' : avg >= 65 ? 'bom' : avg >= 45 ? 'neutro' : avg >= 25 ? 'desafiador' : 'critico'
       const areaTop = Object.entries(lifeAreas).sort((a,b)=>b[1].percentage-a[1].percentage).slice(0,2).map(([k])=>k)
       const statusPersonal = { score: avg, level: level as any, highlights: areaTop }
-      console.log('Ã¢Å“â€¦ AnÃƒÂ¡lise real das ÃƒÂ¡reas da vida concluÃƒÂ­da')
+      console.log('✅ Análise real das áreas da vida concluída')
 
-      // Ã°Å¸Å’Å¸ 5. NATAIS jÃƒÂ¡ obtidos (do backend ou fallback)
-      console.log('Ã¢Å“â€¦ PosiÃƒÂ§ÃƒÂµes natais e casas natais prontas')
+      // 🌟 5. NATAIS já obtidos (do backend ou fallback)
+      console.log('✅ Posições natais e casas natais prontas')
 
-      // Ã°Å¸Å’Å¸ 6. COMPARAÃƒâ€¡ÃƒÆ’O NATAL vs ATUAL
+      // 🌟 6. COMPARAÇÃO NATAL vs ATUAL
       const planetComparisons = this.createPlanetComparisons(natalPlanets, planetsWithHouses, houses, date)
-      console.log('Ã¢Å“â€¦ ComparaÃƒÂ§ÃƒÂµes planetÃƒÂ¡rias criadas')
+      console.log('✅ Comparações planetárias criadas')
 
-      // Ã°Å¸Å’Å¸ 7. ASPECTOS COM CASAS
+      // 🌟 7. ASPECTOS COM CASAS
       const houseAspects = this.calculateHouseAspects(realPlanets, houses, date)
-      console.log('Ã¢Å“â€¦ Aspectos com casas calculados')
+      console.log('✅ Aspectos com casas calculados')
 
-      // Ã°Å¸Å’Å¸ 8. RESUMO ELEMENTAL E MODAL
+      // 🌟 8. RESUMO ELEMENTAL E MODAL
       const chartSummary = this.createChartSummary(natalPlanets, planetsWithHouses)
-      console.log('Ã¢Å“â€¦ Resumo da carta criado')
+      console.log('✅ Resumo da carta criado')
 
       // Ã°Å¸Å’Å¸ 9. ANÃƒÂLISE GERAL DE STATUS PLANETÃƒÂRIOS
       const planetaryStatusAnalysis = this.createPlanetaryStatusAnalysis(planetsWithStatus)
-      console.log('Ã¢Å“â€¦ AnÃƒÂ¡lise de status planetÃƒÂ¡rios criada')
+      console.log('✅ Análise de status planetários criada')
 
-      // Preparar agrupamento para futura UI de TrÃƒÂ¢nsitos Comparativos
+      // Preparar agrupamento para futura UI de Trânsitos Comparativos
       const personalTransits = aspectsTransitsToNatalTN
         // Dsc e IC são os pontos OPOSTOS de Asc e MC: um aspecto ao Dsc é o MESMO
         // evento astronômico que o aspecto (complementar) ao Asc, e ao IC = ao MC.
@@ -653,18 +653,18 @@ export class RealAstrologyEngine {
         // para manter paridade de score com o backend (que não deduplica).
         .filter(a => a.planet2 !== 'Dsc' && a.planet2 !== 'IC')
         .map(a => {
-        // Lado A = trÃƒÂ¢nsito por construÃƒÂ§ÃƒÂ£o
+        // Lado A = trânsito por construção
         const transitName = a.planet1
         const natalName = a.planet2
-        // Casa natal impactada: onde o planeta em trÃƒÂ¢nsito cai nas casas NATAIS
+        // Casa natal impactada: onde o planeta em trânsito cai nas casas NATAIS
         const transitHouseNatal = currentOnNatalHouses.find(p => p.name === transitName)?.house || 0
         // Ãngulos natais têm casa fixa — Asc=1, Dsc=7, MC=10, IC=4
         const ANGLE_HOUSE: Record<string, number> = { Asc: 1, Dsc: 7, MC: 10, IC: 4 }
         const natalHouseImpacted = ANGLE_HOUSE[natalName] ?? transitHouseNatal
-        // SÃƒÂ©rie retrÃƒÂ³grada (marcaÃƒÂ§ÃƒÂ£o heurÃƒÂ­stica): id por par + tipo
+        // Série retrógrada (marcação heurística): id por par + tipo
         const seriesId = `${transitName}:${natalName}:${a.type}`
         const contactPhase: 'direct'|'retro' = (planetsWithHouses.find(p=>p.name===transitName)?.isRetrograde ? 'retro' : 'direct')
-        // AspectoÃ¢â‚¬â€˜mestre (heurÃƒÂ­stica): forte e envolvendo planetas lentos ou ÃƒÂ¢ngulos
+        // Aspecto‑mestre (heurística): forte e envolvendo planetas lentos ou ângulos
         const slowSet = new Set(['Jupiter','Saturn','Uranus','Neptune','Pluto'])
         const isMaster = a.strength >= 80 || slowSet.has(transitName)
         // ÃƒÂndice do contato (heurÃƒÂ­stica por orbe decrescente dentro da sÃƒÂ©rie)
@@ -707,7 +707,7 @@ export class RealAstrologyEngine {
       })
       const personalSummary = summarizePersonalTransits(personalTransits)
 
-      // Agrupar trÃƒÂ¢nsitos pessoais por ÃƒÂ¡rea da vida com base nas casas significadoras
+      // Agrupar trânsitos pessoais por área da vida com base nas casas significadoras
       const byArea: Record<string, typeof personalTransits> = {}
       const natalHouseByName = this.buildNatalHouseLookup(natalPlanets)
       for (const [areaName, cfg] of Object.entries(this.LIFE_AREAS)) {
@@ -761,7 +761,7 @@ export class RealAstrologyEngine {
         },
         statusPersonal,
         lifeAreas,
-        // Ã°Å¸Å’Å¸ NOVAS FUNCIONALIDADES GRATUITAS
+        // 🌟 NOVAS FUNCIONALIDADES GRATUITAS
         // Lilith entra só aqui (na lista exposta), depois de dignidades/lifeAreas
         natalPlanets: RealAstrologyEngine.withLilith(natalPlanets, birthDateTime, natalHouses),
         natalAscendant: natalHouses.ascendant,
@@ -773,26 +773,26 @@ export class RealAstrologyEngine {
         planetComparisons,
         chartSummary,
         houseAspects,
-        // Ã°Å¸Å’Å¸ NOVO: AnÃƒÂ¡lise completa de status planetÃƒÂ¡rios
+        // 🌟 NOVO: Análise completa de status planetários
         planetaryStatusAnalysis,
         debug: {
           lifeAreas: ((this as any)._debugLifeAreas) || {},
-          // Remover personalTransitsSummary - nÃƒÂ£o estÃƒÂ¡ na interface
+          // Remover personalTransitsSummary - não está na interface
         }
       }
 
-      console.log('Ã°Å¸Å½Â¯ CÃƒÂ¡lculos astrolÃƒÂ³gicos REAIS concluÃƒÂ­dos com sucesso!')
+      console.log('🎯 Cálculos astrológicos REAIS concluídos com sucesso!')
       return result
 
     } catch (error) {
       console.error('Ã¢ÂÅ’ Erro nos cÃƒÂ¡lculos astrolÃƒÂ³gicos reais:', error)
       const errorMessage = error instanceof Error ? error.message : String(error)
-      throw new Error(`Falha nos cÃƒÂ¡lculos astrolÃƒÂ³gicos reais: ${errorMessage}`)
+      throw new Error(`Falha nos cálculos astrológicos reais: ${errorMessage}`)
     }
   }
 
   /**
-   * Calcula posiÃƒÂ§ÃƒÂµes planetÃƒÂ¡rias REAIS usando Astronomy Engine (precisÃƒÂ£o NASA)
+   * Calcula posições planetárias REAIS usando Astronomy Engine (precisão NASA)
    */
   private static async calculateRealPlanetPositions(
     date: Date, 
@@ -803,7 +803,7 @@ export class RealAstrologyEngine {
     
     for (const planetName of this.PLANETS) {
       try {
-        // Usar Astronomy Engine para posiÃƒÂ§ÃƒÂµes REAIS
+        // Usar Astronomy Engine para posições REAIS
         const body = planetName === 'Sun' ? Astronomy.Body.Sun :
                     planetName === 'Moon' ? Astronomy.Body.Moon :
                     planetName === 'Mercury' ? Astronomy.Body.Mercury :
@@ -815,25 +815,25 @@ export class RealAstrologyEngine {
                     planetName === 'Neptune' ? Astronomy.Body.Neptune :
                     Astronomy.Body.Pluto
 
-        // PosiÃƒÂ§ÃƒÂ£o geocÃƒÂªntrica REAL
+        // Posição geocêntrica REAL
   const position = Astronomy.GeoVector(body, date, false)
         
-        // Verificar se a posiÃƒÂ§ÃƒÂ£o ÃƒÂ© vÃƒÂ¡lida
+        // Verificar se a posição é válida
         if (!position || position.x === undefined || position.y === undefined || position.z === undefined) {
           console.error(`Ã¢ÂÅ’ PosiÃƒÂ§ÃƒÂ£o invÃƒÂ¡lida para ${planetName}:`, position)
           continue
         }
         
-        // Converter para coordenadas eclÃƒÂ­pticas
+        // Converter para coordenadas eclípticas
         const ecliptic = Astronomy.Ecliptic(position)
         
-        // Verificar se coordenadas eclÃƒÂ­pticas sÃƒÂ£o vÃƒÂ¡lidas (astronomy-engine usa 'elon' e 'elat')
+        // Verificar se coordenadas eclípticas são válidas (astronomy-engine usa 'elon' e 'elat')
         if (!ecliptic || ecliptic.elon === undefined || ecliptic.elat === undefined) {
           console.error(`Ã¢ÂÅ’ Coordenadas eclÃƒÂ­pticas invÃƒÂ¡lidas para ${planetName}:`, ecliptic)
           continue
         }
         
-        // Calcular velocidade (diferenÃƒÂ§a de posiÃƒÂ§ÃƒÂ£o em 1 dia)
+        // Calcular velocidade (diferença de posição em 1 dia)
         const nextDay = new Date(date.getTime() + 24 * 60 * 60 * 1000)
   const nextPosition = Astronomy.GeoVector(body, nextDay, false)
         const nextEcliptic = Astronomy.Ecliptic(nextPosition)
@@ -856,7 +856,7 @@ export class RealAstrologyEngine {
         const degree = ecliptic.elon % 30
         const sign = this.SIGNS[signIndex] || '\u00C1ries'
 
-        // Verificar retrogradaÃƒÂ§ÃƒÂ£o
+        // Verificar retrogradação
         const isRetrograde = speed < 0
 
         const planetData = {
@@ -867,7 +867,7 @@ export class RealAstrologyEngine {
           speed,
           sign,
           degree,
-          house: 1, // SerÃƒÂ¡ calculado posteriormente
+          house: 1, // Será calculado posteriormente
           isRetrograde,
           prevLongitude,
           prevSpeed
@@ -894,7 +894,7 @@ export class RealAstrologyEngine {
   }
 
   /**
-   * Backend de alta precisÃƒÂ£o (Placidus/efemÃƒÂ©rides robustas)
+   * Backend de alta precisão (Placidus/efemérides robustas)
    */
   private static async fetchBackendPositions(
     date: Date,
@@ -910,7 +910,7 @@ export class RealAstrologyEngine {
     })
     if (!resp.ok) throw new Error('backend error')
     const data = await resp.json()
-    // Adaptar para RealPlanetPosition esperado se o backend jÃƒÂ¡ fornecer eclÃƒÂ­pticas
+    // Adaptar para RealPlanetPosition esperado se o backend já fornecer eclípticas
     const planets: RealPlanetPosition[] = data.positions.map((p: any) => ({
       name: p.body,
       longitude: p.lon,
@@ -925,7 +925,7 @@ export class RealAstrologyEngine {
     return planets
   }
 
-  /** Bundle: posiÃƒÂ§ÃƒÂµes + casas + natal, via backend */
+  /** Bundle: posições + casas + natal, via backend */
   private static async fetchBackendBundle(
     currentDate: Date,
     natalDate: Date,
@@ -945,7 +945,7 @@ export class RealAstrologyEngine {
       lat: latitude,
       lon: longitude,
       includeHouses: true,
-      // Respeitar sistema de casas escolhido pelo usuÃƒÂ¡rio (fallback 'placidus')
+      // Respeitar sistema de casas escolhido pelo usuário (fallback 'placidus')
         system: normalizeHouseSystem((globalThis as any).__userHouseSystem),
       natalISO: hasNatalLocal ? undefined : natalDate.toISOString(),
       natalLocal: hasNatalLocal ? options?.natalLocal : undefined,
@@ -1030,19 +1030,19 @@ export class RealAstrologyEngine {
     let currentHousesRaw: HouseMeta =
       data.houses || { cusps: Array.from({ length: 12 }, (_, i) => i * 30), ascendant: 0, midheaven: 90 }
     const natalPlanets = ((data.natal?.positions || data.natal?.planets) || []).map(toPlanet)
-    // Ã°Å¸Å’Å¸ CORREÃƒâ€¡ÃƒÆ’O: Calcular casas natais localmente se o backend nÃƒÂ£o as forneceu
+    // 🌟 CORREÇÃO: Calcular casas natais localmente se o backend não as forneceu
     let natalHousesRaw: HouseMeta
     
     const backendNatalHouses = data.natal?.houses || data.natalHouses
     if (backendNatalHouses) {
       // Backend forneceu casas natais - usar
       natalHousesRaw = backendNatalHouses
-      console.log('Ã¢Å“â€¦ Backend forneceu casas natais')
+      console.log('✅ Backend forneceu casas natais')
     } else {
       if (!this.canUseLocalFallback()) {
         throw new Error('Backend did not return natal houses and local fallback is disabled in production')
       }
-      // Backend nÃƒÂ£o forneceu casas natais - calcular localmente
+      // Backend não forneceu casas natais - calcular localmente
       console.log('Ã¢Å¡Â Ã¯Â¸Â Backend nÃƒÂ£o forneceu casas natais - calculando localmente...')
       try {
         const natalLat = options?.natalLat || latitude
@@ -1058,17 +1058,17 @@ export class RealAstrologyEngine {
           system: system,
           systemEffective: (res as any).systemEffective || system
         }
-        console.log('Ã¢Å“â€¦ Casas natais calculadas localmente')
+        console.log('✅ Casas natais calculadas localmente')
       } catch (error) {
         console.error('Ã¢ÂÅ’ Erro ao calcular casas natais localmente:', error)
-        // Fallback para casas atuais (nÃƒÂ£o ideal, mas funcional)
+        // Fallback para casas atuais (não ideal, mas funcional)
         natalHousesRaw = currentHousesRaw
         console.log('Ã¢Å¡Â Ã¯Â¸Â Usando casas atuais como fallback para casas natais')
       }
     }
 
-    // Reatribuir SEMPRE as casas no cliente usando as cÃƒÂºspides do backend
-    // para garantir consistÃƒÂªncia de partiÃƒÂ§ÃƒÂ£o (ASC-ancorado, CCW, fronteira eps)
+    // Reatribuir SEMPRE as casas no cliente usando as cúspides do backend
+    // para garantir consistência de partição (ASC-ancorado, CCW, fronteira eps)
     let currentHouses = this.normalizeHouseMeta(currentHousesRaw)
     let natalHouses = this.normalizeHouseMeta(natalHousesRaw)
     const currentWithHouses = this.assignHouses(currentPlanets, currentHouses)
@@ -1160,7 +1160,7 @@ export class RealAstrologyEngine {
 
     const fmtCusps = (cusps: number[]) => cusps.map((c, i) => ({ casa: i + 1, cusp: Number(c.toFixed ? c.toFixed(2) : c) }))
     if (debugEnabled) {
-      console.log('Ã°Å¸â€œÂ¦ ASTRO DEBUG - Backend payload meta', data?.meta || null)
+      console.log('📦 ASTRO DEBUG - Backend payload meta', data?.meta || null)
     }
     
     // Ã°Å¸Å¡â‚¬ APLICAR AUTO-CORREÃƒâ€¡ÃƒÆ’O SE NECESSÃƒÂRIO
@@ -1175,7 +1175,7 @@ export class RealAstrologyEngine {
       cusps: fmtCusps(currentHouses.cusps),
       planets: currentWithHouses.map(p => ({ planeta: p.name, lon: Number(p.longitude.toFixed ? p.longitude.toFixed(2) : p.longitude), casa: p.house }))
     })
-    try { if (debugEnabled && (currentHouses as any)._debug) console.log('Ã°Å¸Â§Âª ASTRO DEBUG - Casas ATUAIS _debug', (currentHouses as any)._debug) } catch {}
+    try { if (debugEnabled && (currentHouses as any)._debug) console.log('🧪 ASTRO DEBUG - Casas ATUAIS _debug', (currentHouses as any)._debug) } catch {}
     
     // Ã°Å¸Å¡â‚¬ APLICAR AUTO-CORREÃƒâ€¡ÃƒÆ’O PARA CASAS NATAIS SE NECESSÃƒÂRIO
     natalHouses = autoCorrectHouses(natalHouses, 'Casas NATAIS')
@@ -1189,9 +1189,9 @@ export class RealAstrologyEngine {
       cusps: fmtCusps(natalHouses.cusps),
       planets: natalWithHouses.map(p => ({ planeta: p.name, lon: Number(p.longitude.toFixed ? p.longitude.toFixed(2) : p.longitude), casa: p.house }))
     })
-    try { if (debugEnabled && (natalHouses as any)._debug) console.log('Ã°Å¸Â§Âª ASTRO DEBUG - Casas NATAIS _debug', (natalHouses as any)._debug) } catch {}
+    try { if (debugEnabled && (natalHouses as any)._debug) console.log('🧪 ASTRO DEBUG - Casas NATAIS _debug', (natalHouses as any)._debug) } catch {}
     
-    // Ã¢Å“â€¦ VALIDAÃƒâ€¡Ãƒâ€¢ES FINAIS GARANTEM QUALIDADE 100%
+    // ✅ VALIDAÇÕES FINAIS GARANTEM QUALIDADE 100%
     validateCuspsOrder(currentHouses.cusps, 'Casas ATUAIS FINAIS', (currentHouses as any).systemEffective || (currentHouses as any).system)
     validateCuspsOrder(natalHouses.cusps, 'Casas NATAIS FINAIS', (natalHouses as any).systemEffective || (natalHouses as any).system)
 
@@ -1202,7 +1202,7 @@ export class RealAstrologyEngine {
   }
 
   /**
-   * Calcula casas astrolÃƒÂ³gicas REAIS usando sistema Placidus
+   * Calcula casas astrológicas REAIS usando sistema Placidus
    */
   private static async calculateRealHouses(
     currentDate: Date,
@@ -1211,7 +1211,7 @@ export class RealAstrologyEngine {
     longitude: number,
     houseSystem?: HouseSystem
     ): Promise<NormalizedHouseMeta> {
-    // Delegar para mÃƒÂ³dulo unificado de casas do app (garante monotonicidade e fallback)
+    // Delegar para módulo unificado de casas do app (garante monotonicidade e fallback)
     try {
         const system = normalizeHouseSystem(houseSystem || (globalThis as any).__userHouseSystem)
         const res = await computeHousesUTC(currentDate, latitude, longitude, system)
@@ -1236,7 +1236,7 @@ export class RealAstrologyEngine {
    * Calcula aspectos REAIS entre planetas
    */
   private static calculateRealAspects(planets: RealPlanetPosition[]): RealAspect[] {
-    // Usar engine unificada com orbes configurÃƒÂ¡veis
+    // Usar engine unificada com orbes configuráveis
     const A = planets.map(p => ({ name: p.name, longitude: p.longitude, speed: p.speed }))
     const res = detectAspects(A, A, aspectsConfig)
     return res.map(r => ({ planet1: r.planet1, planet2: r.planet2, type: r.type, orb: r.orb, isApplying: r.isApplying, strength: r.strength }))
@@ -1273,7 +1273,7 @@ export class RealAstrologyEngine {
       if (softTypes.has(a.type)) sign = +1
       else if (hardTypes.has(a.type)) sign = -1
       else if (a.type === 'conjuncao') {
-        // ConjunÃƒÂ§ÃƒÂ£o: neutra Ã¢â€ â€™ avaliar pares clÃƒÂ¡ssicos
+        // Conjunção: neutra → avaliar pares clássicos
         const malefics = new Set(['Mars','Saturn'])
         const benefics = new Set(['Venus','Jupiter'])
         if ((p1 && malefics.has(p1.name)) || (p2 && malefics.has(p2.name))) sign = -1
@@ -1282,7 +1282,7 @@ export class RealAstrologyEngine {
       const strength = a.strength ?? 50
       const score = Math.max(0, Math.min(100, strength * w))
 
-      // Estimar janela de vigÃƒÂªncia a partir da orbe mÃƒÂ¡xima e velocidade relativa
+      // Estimar janela de vigência a partir da orbe máxima e velocidade relativa
       const orbAllowed = maxOrbForPair(a.type, a.planet1, a.planet2)
       const relSpeed = Math.max(0.02, Math.abs((p1?.speed ?? 0) - (p2?.speed ?? 0))) // deg/dia; piso para evitar /0
       let windowDays = (2 * orbAllowed) / relSpeed
@@ -1294,7 +1294,7 @@ export class RealAstrologyEngine {
       return { a: { ...a, orbAllowed, relSpeed, windowDays }, score, sign }
     })
 
-    // Detectar padrÃƒÂµes aspectuais (simplificado)
+    // Detectar padrões aspectuais (simplificado)
     const keyFor = (x: string, y: string) => x < y ? `${x}|${y}` : `${y}|${x}`
     const hasPair = (list: RealAspect[], type: string, p: string, q: string) => list.some(a => a.type === type && keyFor(a.planet1,a.planet2) === keyFor(p,q))
     const idxOf = (list: RealAspect[], type: string, p: string, q: string): number | undefined => {
@@ -1319,7 +1319,7 @@ export class RealAstrologyEngine {
       }
     }
 
-    // Grande TrÃƒÂ­gono: AÃ¢â€“Â³B, AÃ¢â€“Â³C, BÃ¢â€“Â³C
+    // Grande Trígono: A△B, A△C, B△C
     for (let i = 0; i < uniqPlanets.length; i++) {
       for (let j = i+1; j < uniqPlanets.length; j++) {
         for (let k = j+1; k < uniqPlanets.length; k++) {
@@ -1334,7 +1334,7 @@ export class RealAstrologyEngine {
       }
     }
 
-    // Yod: AÃ¢Å¡Â»B, AÃ¢Å¡Â»C e BÃ¢Å“Â¶C
+    // Yod: A⚻B, A⚻C e B✶C
     for (let i = 0; i < uniqPlanets.length; i++) {
       for (let j = 0; j < uniqPlanets.length; j++) if (j!==i) {
         for (let k = 0; k < uniqPlanets.length; k++) if (k!==i && k!==j) {
@@ -1387,7 +1387,7 @@ export class RealAstrologyEngine {
   }
 
   /**
-   * Atribui casa a cada planeta com base nas cÃƒÂºspides calculadas
+   * Atribui casa a cada planeta com base nas cúspides calculadas
    */
   private static assignHouses(
     planets: RealPlanetPosition[],
@@ -1407,7 +1407,7 @@ export class RealAstrologyEngine {
   }
 
   /**
-   * Calcula status REAL das ÃƒÂ¡reas da vida baseado em planetas e aspectos
+   * Calcula status REAL das áreas da vida baseado em planetas e aspectos
    */
   /**
    * LifeAreas calcula o status por area usando transitos em casas natais
@@ -1432,7 +1432,7 @@ export class RealAstrologyEngine {
     const sun = planets.find(p => p.name === 'Sun')
     const natalAlmuten = this.getNatalAlmuten(natalPlanets)
 
-    // Helpers para padrÃƒÂµes Pessoais envolvendo pontos natais
+    // Helpers para padrões Pessoais envolvendo pontos natais
     const degDiff = (a:number,b:number)=>{ const d=Math.abs(((a-b+540)%360)-180); return d }
     const within = (x:number, target:number, tol:number)=> Math.abs(x-target) <= tol
     const natalByName = new Map(natalPlanets.map(p=>[p.name,p]))
@@ -1444,7 +1444,7 @@ export class RealAstrologyEngine {
       const k = `${t}|${n}`
       tnPatternBoost.set(k, Math.max(m, tnPatternBoost.get(k)||1))
     }
-    // Escanear por transit hitting dois natais para padrÃƒÂµes: TÃ¢â‚¬â€˜Square, Grande TrÃƒÂ­gono, Yod
+    // Escanear por transit hitting dois natais para padrões: T‑Square, Grande Trígono, Yod
     const byTransit: Record<string, RealAspect[]> = {}
     for (const a of aspects) {
       (byTransit[a.planet1] ||= []).push(a)
@@ -1460,12 +1460,12 @@ export class RealAstrologyEngine {
           markBoost(tName, A.planet2, 1.15)
           markBoost(tName, B.planet2, 1.15)
         }
-        // Grande TrÃƒÂ­gono: tÃ¢â€“Â³n1 e tÃ¢â€“Â³n2 com n1Ã¢â€“Â³n2
+        // Grande Trígono: t△n1 e t△n2 com n1△n2
         if (A.type==='trigono' && B.type==='trigono' && within(dd,120,6)) {
           markBoost(tName, A.planet2, 1.12)
           markBoost(tName, B.planet2, 1.12)
         }
-        // Yod: tÃ¢Å¡Â»n1 e tÃ¢Å¡Â»n2 com n1Ã¢Å“Â¶n2
+        // Yod: t⚻n1 e t⚻n2 com n1✶n2
         if (A.type==='quincuncio' && B.type==='quincuncio' && within(dd,60,4)) {
           markBoost(tName, A.planet2, 1.10)
           markBoost(tName, B.planet2, 1.10)
@@ -1478,7 +1478,7 @@ export class RealAstrologyEngine {
       let influences: string[] = []
       let mainPlanets: string[] = []
 
-      // Analisar planetas relevantes para a ÃƒÂ¡rea
+      // Analisar planetas relevantes para a área
       let planetScores: number[] = []
       const planetDetails: NonNullable<RealAstrologyData['debug']>['lifeAreas'][string]['planetDetails'] = [] as any
       
@@ -1490,19 +1490,19 @@ export class RealAstrologyEngine {
 
         let planetScore = 0
 
-        // PontuaÃƒÂ§ÃƒÂ£o baseada no signo (dignidades essenciais)
+        // Pontuação baseada no signo (dignidades essenciais)
         const signScore = this.getPlanetSignScore(planet)
         planetScore += signScore * 0.30
         if (signScore >= 70) influences.push(`${planetName} em ${planet.sign} (dignidade)`) 
         if (signScore <= 35) influences.push(`${planetName} em ${planet.sign} (debilidade)`) 
 
-        // PontuaÃƒÂ§ÃƒÂ£o baseada na casa (acidentais iniciais)
+        // Pontuação baseada na casa (acidentais iniciais)
         const houseScore = this.getPlanetHouseScore(planet, config.houses)
         planetScore += houseScore * 0.30
         if (houseScore >= 65) influences.push(`${planetName} na casa ${planet.house}`)
 
-        // InfluÃƒÂªncias dos aspectos
-        // Considerar aspectos TÃ¢â€ â€™N onde este planeta ÃƒÂ© o trÃƒÂ¢nsito (detectAspects mantÃƒÂ©m planet1 como trÃƒÂ¢nsito)
+        // Influências dos aspectos
+        // Considerar aspectos T→N onde este planeta é o trânsito (detectAspects mantém planet1 como trânsito)
         const planetAspects = aspects.filter(a =>
           a.planet1 === planetName &&
           this.isTransitRelevantToArea(a.planet2, planet.house, config.houses, natalHouseByName)
@@ -1517,7 +1517,7 @@ export class RealAstrologyEngine {
           const otherNatal = natalPlanets.find(p => p.name === other)
           const baseScore = this.getAspectScoreAdvanced(aspect, planets, natalPlanets)
 
-          // BenÃƒÂ©ficos/MalÃƒÂ©ficos do alvo natal
+          // Benéficos/Maléficos do alvo natal
           const benefics = ['Venus', 'Jupiter']
           const malefics = ['Mars', 'Saturn']
           const harmonious = aspect.type === 'trigono' || aspect.type === 'sextil'
@@ -1532,13 +1532,13 @@ export class RealAstrologyEngine {
             else if (aspect.type === 'conjuncao') delta -= 5
           }
 
-          // RecepÃƒÂ§ÃƒÂ£o mÃƒÂºtua simples (domicÃƒÂ­lio/exaltaÃƒÂ§ÃƒÂ£o)
+          // Recepção mútua simples (domicílio/exaltação)
           const receptionMult = this.getReceptionMultiplier(
             planets.find(p=>p.name===planetName)!,
             otherNatal || undefined
           )
 
-          // Peso por importÃƒÂ¢ncia do alvo natal
+          // Peso por importância do alvo natal
           const natalWeights: Record<string, number> = {
             Sun: 1.15, Moon: 1.15,
             Mercury: 1.0, Venus: 1.05, Mars: 1.05,
@@ -1550,16 +1550,16 @@ export class RealAstrologyEngine {
           // Casa natal relevante
           const transitInRelevantHouse = config.houses.includes(planet.house)
           const relevantHouseBoost = transitInRelevantHouse ? 1.10 : 1.0
-          // RegÃƒÂªncias de casa: pequeno boost quando o trÃƒÂ¢nsito aspecta regente de casa-chave da ÃƒÂ¡rea
+          // Regências de casa: pequeno boost quando o trânsito aspecta regente de casa-chave da área
           const areaRulers = new Set(config.houses.flatMap(h => RealAstrologyEngine.HOUSE_RULERS[h] || []))
           const rulerBoost = areaRulers.has(other) ? 1.06 : 1.0
 
-          // PadrÃƒÂµes Pessoais
+          // Padrões Pessoais
           const pattMult = tnPatternBoost.get(`${planetName}|${other}`) || 1.0
-          // Cluster: mÃƒÂºltiplos hits ao mesmo natal
+          // Cluster: múltiplos hits ao mesmo natal
           const clusterMult = (countByNatal[other]||0) >= 2 ? 1.10 : 1.0
 
-          // Casa angularidade Ã¢â‚¬â€œ multiplicador acidental pelo local do trÃƒÂ¢nsito nas casas NATAIS
+          // Casa angularidade – multiplicador acidental pelo local do trânsito nas casas NATAIS
           const angularMult = this.getHouseAngularMultiplier(planet.house)
 
           // Almuten (peso extra quando envolvido)
@@ -1568,7 +1568,7 @@ export class RealAstrologyEngine {
             baseScore * natalWeight * relevantHouseBoost * rulerBoost * receptionMult * angularMult * almutenMult * pattMult * clusterMult + delta
           ))
 
-          // Peso de duraÃƒÂ§ÃƒÂ£o por ciclo planetÃƒÂ¡rio (Lua/MercÃƒÂºrio < 1; lentos > 1)
+          // Peso de duração por ciclo planetário (Lua/Mercúrio < 1; lentos > 1)
           aspectScore *= this.getPlanetDurationWeight(planetName, other)
 
           // Estimativa de tempo ao pico (aplicante) ou desde o pico (separante)
@@ -1595,20 +1595,20 @@ export class RealAstrologyEngine {
           aspectCount++
           
           if (aspectScore > 60) {
-            const tagExtra = delta > 0 ? ' (apoio)' : delta < 0 ? ' (tensÃƒÂ£o)' : ''
+            const tagExtra = delta > 0 ? ' (apoio)' : delta < 0 ? ' (tensão)' : ''
             const houseTag = transitInRelevantHouse ? ` [casa ${planet.house}]` : ''
             influences.push(`${aspect.type} ${other}${tagExtra}${houseTag}`)
           }
         }
         
-        // MÃƒÂ©dia dos aspectos em vez de soma
+        // Média dos aspectos em vez de soma
         if (aspectCount > 0) {
           planetScore += (aspectScoreSum / aspectCount) * 0.40
         } else {
-          planetScore += 50 * 0.40 // Neutro se nÃƒÂ£o hÃƒÂ¡ aspectos
+          planetScore += 50 * 0.40 // Neutro se não há aspectos
         }
 
-        // CondiÃƒÂ§ÃƒÂµes planetÃƒÂ¡rias (retrÃƒÂ³grado/combustÃƒÂ£o/velocidade)
+        // Condições planetárias (retrógrado/combustão/velocidade)
         const cond = this.getAccidentalConditionsModifier(planet, sun?.longitude ?? undefined)
         planetScore += cond.modifier
         if (cond.tags.length) influences.push(...cond.tags)
@@ -1627,9 +1627,9 @@ export class RealAstrologyEngine {
         })
       }
 
-      // Sistema de pesos por planeta (importÃƒÂ¢ncia astrolÃƒÂ³gica)
+      // Sistema de pesos por planeta (importância astrológica)
       const planetWeights: Record<string, number> = {
-        'Sun': 1.2, 'Moon': 1.2,        // Luminares (mÃƒÂ¡xima importÃƒÂ¢ncia)
+        'Sun': 1.2, 'Moon': 1.2,        // Luminares (máxima importância)
         'Mercury': 1.0, 'Venus': 1.0, 'Mars': 1.0,  // Pessoais
         'Jupiter': 1.1, 'Saturn': 1.1,              // Sociais
         'Uranus': 0.9, 'Neptune': 0.9, 'Pluto': 0.9 // Transpessoais
@@ -1650,16 +1650,16 @@ export class RealAstrologyEngine {
         return sum + (score * weight)
       }, 0) / totalWeight
 
-      // Score final baseado na lÃƒÂ³gica astrolÃƒÂ³gica real
+      // Score final baseado na lógica astrológica real
       const finalScore = weightedScore
       // Normalizacao 0-100: percentage representa o saldo final do area
       // depois de ponderar planetas (signo, casa, condicoes) e aspectos.
       // Esse percentual e a base para thresholds do produto.
 
-      // NormalizaÃƒÂ§ÃƒÂ£o baseada na lÃƒÂ³gica astrolÃƒÂ³gica (0-100%)
+      // Normalização baseada na lógica astrológica (0-100%)
       const percentage = Math.max(0, Math.min(100, finalScore))
       
-      // Determinar status baseado na pontuaÃƒÂ§ÃƒÂ£o
+      // Determinar status baseado na pontuação
       // Rotulo interno (nao muda a matematica do percentual):
       // >= 80 excelente, >= 65 bom, >= 45 neutro, >= 25 desafiador, < 25 critico.
       // O produto pode aplicar outros thresholds sobre o percentual.
@@ -1671,7 +1671,7 @@ export class RealAstrologyEngine {
       lifeAreas[areaName] = {
         percentage: Math.round(percentage),
         status,
-        influences: influences.slice(0, 4), // Top influÃƒÂªncias
+        influences: influences.slice(0, 4), // Top influências
         mainPlanets
       }
 
@@ -1886,7 +1886,7 @@ export class RealAstrologyEngine {
     }
   }
   private static classifyTransitDuration(planetName: string): 'curto' | 'medio' | 'longo' {
-    // HeurÃƒÂ­stica baseada em velocidade mÃƒÂ©dia/orbital
+    // Heurística baseada em velocidade média/orbital
     if (planetName === 'Sun' || planetName === 'Moon' || planetName === 'Mercury' || planetName === 'Venus' || planetName === 'Mars') {
       return 'curto'
     }
@@ -1897,9 +1897,9 @@ export class RealAstrologyEngine {
   }
 
   // Ã°Å¸Å½Â¯ MÃƒâ€°TODOS PARA CÃƒÂLCULOS DETERMINÃƒÂSTICOS
-  // Removidos hashes determinÃƒÂ­sticos: nÃƒÂ£o usados em produÃƒÂ§ÃƒÂ£o
+  // Removidos hashes determinísticos: não usados em produção
 
-  // MÃƒÂ©todos auxiliares para cÃƒÂ¡lculos astronÃƒÂ´micos
+  // Métodos auxiliares para cálculos astronômicos
   private static dateToJulianDay(date: Date): number {
     return (date.getTime() / 86400000) + 2440587.5
   }
@@ -1912,7 +1912,7 @@ export class RealAstrologyEngine {
   }
 
   private static calculateAscendant(lst: number, latitude: number): number {
-    // Simplificado - em produÃƒÂ§ÃƒÂ£o usaria cÃƒÂ¡lculo completo
+    // Simplificado - em produção usaria cálculo completo
     return (lst * 15) % 360
   }
 
@@ -1928,7 +1928,7 @@ export class RealAstrologyEngine {
       } else if (i === 6) {
         cusps.push((midheaven + 180) % 360)
       } else {
-        // InterpolaÃƒÂ§ÃƒÂ£o para outras casas
+        // Interpolação para outras casas
         cusps.push((ascendant + i * 30) % 360)
       }
     }
@@ -1937,28 +1937,28 @@ export class RealAstrologyEngine {
   }
 
   private static isAspectApplying(planet1: RealPlanetPosition, planet2: RealPlanetPosition, targetAngle: number): boolean {
-    // Verificar se os planetas estÃƒÂ£o se aproximando do aspecto exato
+    // Verificar se os planetas estão se aproximando do aspecto exato
     return planet1.speed > planet2.speed
   }
 
   private static getPlanetSignScore(planet: RealPlanetPosition): number {
-    // Dignidades essenciais (inclui domicÃƒÂ­lio/exaltaÃƒÂ§ÃƒÂ£o/detrimento/queda + triplicidade + termos/faces clÃƒÂ¡ssicos)
+    // Dignidades essenciais (inclui domicílio/exaltação/detrimento/queda + triplicidade + termos/faces clássicos)
     const essentials: Record<string, {
       domicile?: string[]; exaltation?: string[]; detriment?: string[]; fall?: string[]
       triplicity?: string[]; // signos onde o planeta participa da triplicidade
-      terms?: string[];      // aproximaÃƒÂ§ÃƒÂ£o: signos em que comumente recebe algum termo
+      terms?: string[];      // aproximação: signos em que comumente recebe algum termo
       faces?: string[];      // faces/decanatos aproximados por signo
     }> = {
       Sun:    { domicile: ['LeÃƒÂ£o'],    exaltation: ['Ãries'],     detriment: ['AquÃƒÂ¡rio'],  fall: ['Libra'] },
-      Moon:   { domicile: ['CÃƒÂ¢ncer'],  exaltation: ['Touro'],     detriment: ['CapricÃƒÂ³rnio'], fall: ['EscorpiÃƒÂ£o'] },
-      Mercury:{ domicile: ['GÃƒÂªmeos','Virgem'], exaltation: [],    detriment: ['SagitÃƒÂ¡rio','Peixes'], fall: [], triplicity:['GÃƒÂªmeos','Virgem'], faces:['GÃƒÂªmeos','Virgem'] },
+      Moon:   { domicile: ['Câncer'],  exaltation: ['Touro'],     detriment: ['Capricórnio'], fall: ['Escorpião'] },
+      Mercury:{ domicile: ['Gêmeos','Virgem'], exaltation: [],    detriment: ['Sagitário','Peixes'], fall: [], triplicity:['Gêmeos','Virgem'], faces:['Gêmeos','Virgem'] },
       Venus:  { domicile: ['Touro','Libra'],  exaltation: ['Peixes'], detriment: ['EscorpiÃƒÂ£o','Ãries'], fall: ['Virgem'], triplicity:['Touro','Libra'], faces:['Touro','Libra'] },
       Mars:   { domicile: ['Ãries','EscorpiÃƒÂ£o'], exaltation: ['CapricÃƒÂ³rnio'], detriment: ['Libra','Touro'], fall: ['CÃƒÂ¢ncer'], triplicity:['Ãries','EscorpiÃƒÂ£o'] },
-      Jupiter:{ domicile: ['SagitÃƒÂ¡rio','Peixes'], exaltation: ['CÃƒÂ¢ncer'], detriment: ['GÃƒÂªmeos','Virgem'], fall: ['CapricÃƒÂ³rnio'], triplicity:['SagitÃƒÂ¡rio','Peixes'] },
+      Jupiter:{ domicile: ['Sagitário','Peixes'], exaltation: ['Câncer'], detriment: ['Gêmeos','Virgem'], fall: ['Capricórnio'], triplicity:['Sagitário','Peixes'] },
       Saturn: { domicile: ['CapricÃƒÂ³rnio','AquÃƒÂ¡rio'], exaltation: ['Libra'], detriment: ['CÃƒÂ¢ncer','LeÃƒÂ£o'], fall: ['Ãries'], triplicity:['AquÃƒÂ¡rio','Libra'] },
-      Uranus: { domicile: ['AquÃƒÂ¡rio'], triplicity:['AquÃƒÂ¡rio'] },
+      Uranus: { domicile: ['Aquário'], triplicity:['Aquário'] },
       Neptune:{ domicile: ['Peixes'], triplicity:['Peixes'] },
-      Pluto:  { domicile: ['EscorpiÃƒÂ£o'], triplicity:['EscorpiÃƒÂ£o'] },
+      Pluto:  { domicile: ['Escorpião'], triplicity:['Escorpião'] },
     }
 
     const e = essentials[planet.name]
@@ -1970,15 +1970,15 @@ export class RealAstrologyEngine {
     if (inList(e.exaltation)) score += 24
     if (inList(e.detriment)) score -= 28
     if (inList(e.fall)) score -= 24
-    // Triplicidade (bÃƒÂ´nus moderado)
+    // Triplicidade (bônus moderado)
     if (inList(e.triplicity)) score += 6
-    // Termos/Faces clÃƒÂ¡ssicos por grau (bounds egÃƒÂ­pcios + faces caldeias)
+    // Termos/Faces clássicos por grau (bounds egípcios + faces caldeias)
     try {
       const { getTermRuler, getFaceRuler } = require('../../astro/dignities.classical')
       const termRuler = getTermRuler(planet.sign, planet.degree)
       const faceRuler = getFaceRuler(planet.sign, planet.degree)
       if (termRuler) {
-        // BÃƒÂ´nus pequeno quando o planeta ÃƒÂ© regente do termo
+        // Bônus pequeno quando o planeta é regente do termo
         if (termRuler === planet.name) score += 4
         // Penalidade suave se inimigo tradicional (Marte/Saturno) rege o termo do planeta
         if ((termRuler === 'Marte' || termRuler === 'Saturno') && (planet.name === 'Moon' || planet.name === 'Venus')) score -= 2
@@ -1988,7 +1988,7 @@ export class RealAstrologyEngine {
       }
     } catch {}
 
-    // Clamp 0Ã¢â‚¬â€œ100
+    // Clamp 0–100
     return Math.max(0, Math.min(100, score))
   }
 
@@ -2003,13 +2003,13 @@ export class RealAstrologyEngine {
     else if (succedent.includes(planet.house)) base += 5
     else if (cadent.includes(planet.house)) base -= 10
 
-    // RelevÃƒÂ¢ncia para a ÃƒÂ¡rea (se for uma das casas significadoras aumenta)
+    // Relevância para a área (se for uma das casas significadoras aumenta)
     if (relevantHouses.includes(planet.house)) base += 15
 
     return Math.max(0, Math.min(100, base))
   }
 
-  /** CondiÃƒÂ§ÃƒÂµes acidentais extra: retrÃƒÂ³grado, combustÃƒÂ£o, velocidade */
+  /** Condições acidentais extra: retrógrado, combustão, velocidade */
   private static getAccidentalConditionsModifier(
     planet: RealPlanetPosition,
     sunLongitude?: number
@@ -2023,7 +2023,7 @@ export class RealAstrologyEngine {
       tags.push(`${translatePlanetPT(planet.name)} retrógrado`)
     }
 
-    // CombustÃƒÂ£o e Cazimi (aprox: dentro de 8Ã‚Â° do Sol para combustÃƒÂ£o; <= 0.3Ã‚Â° para cazimi) e "sob os raios" (atÃƒÂ© ~15Ã‚Â°)
+    // Combustão e Cazimi (aprox: dentro de 8° do Sol para combustão; <= 0.3° para cazimi) e "sob os raios" (até ~15°)
     if (sunLongitude !== undefined && planet.name !== 'Sun' && planet.name !== 'Moon') {
       const diff = Math.abs(((planet.longitude - sunLongitude + 540) % 360) - 180)
       const deg = diff
@@ -2040,7 +2040,7 @@ export class RealAstrologyEngine {
       }
     }
 
-    // Orientalidade/occidentalidade (aproximaÃƒÂ§ÃƒÂ£o)
+    // Orientalidade/occidentalidade (aproximação)
     if (sunLongitude !== undefined && planet.name !== 'Sun' && planet.name !== 'Moon') {
       const norm = (d:number)=>((d%360)+360)%360
       const d = norm(planet.longitude - sunLongitude) // 0..360
@@ -2058,7 +2058,7 @@ export class RealAstrologyEngine {
       }
     }
 
-    // Velocidade normalizada por planeta (aprox mÃƒÂ©dia): lento/rÃƒÂ¡pido
+    // Velocidade normalizada por planeta (aprox média): lento/rápido
     const meanSpeed: Record<string, number> = {
       Sun: 0.9856, Moon: 13.176, Mercury: 1.2, Venus: 1.18, Mars: 0.524,
       Jupiter: 0.083, Saturn: 0.033, Uranus: 0.011, Neptune: 0.006, Pluto: 0.004
@@ -2072,11 +2072,11 @@ export class RealAstrologyEngine {
     return { modifier: mod, tags }
   }
 
-  // AvanÃƒÂ§ado: score de aspecto com aplicaÃƒÂ§ÃƒÂ£o/separaÃƒÂ§ÃƒÂ£o, orbes por tipo e peso por Sol/Lua
+  // Avançado: score de aspecto com aplicação/separação, orbes por tipo e peso por Sol/Lua
   private static getAspectScoreAdvanced(aspect: RealAspect, currentPlanets: RealPlanetPosition[], natalPlanets: RealPlanetPosition[]): number {
     const typeWeights: Record<string, number> = {
       'conjuncao': 1.0,      // Neutro (depende dos planetas)
-      'oposicao': -0.6,      // Negativo (tensÃƒÂ£o)
+      'oposicao': -0.6,      // Negativo (tensão)
       'quadratura': -0.8,    // Negativo (desafio)
       'trigono': 0.8,        // Positivo (harmonia)
       'sextil': 0.6,         // Positivo (oportunidade)
@@ -2093,7 +2093,7 @@ export class RealAstrologyEngine {
     const proximity = Math.max(0, 1 - aspect.orb / maxOrb)
     const applyingBonus = aspect.isApplying ? 1.15 : 0.95
     let score = 50 + 50 * w * proximity * applyingBonus
-    // Peso extra se envolve Sol/Lua (influÃƒÂªncia larga)
+    // Peso extra se envolve Sol/Lua (influência larga)
     const involvesLuminary = (p: string) => p === 'Sun' || p === 'Moon'
     if (involvesLuminary(aspect.planet1) || involvesLuminary(aspect.planet2)) score *= 1.05
     return Math.max(0, Math.min(100, score))
@@ -2108,7 +2108,7 @@ export class RealAstrologyEngine {
     return best?.name
   }
 
-  // RecepÃƒÂ§ÃƒÂ£o mÃƒÂºtua (simplificada): se trÃƒÂ¢nsito/natal estÃƒÂ£o em signos de domicÃƒÂ­lio/exaltaÃƒÂ§ÃƒÂ£o um do outro => boost; em detrimento/queda => penalidade
+  // Recepção mútua (simplificada): se trânsito/natal estão em signos de domicílio/exaltação um do outro => boost; em detrimento/queda => penalidade
   private static getReceptionMultiplier(transit: RealPlanetPosition | undefined, natal: RealPlanetPosition | undefined): number {
     if (!transit || !natal) return 1.0
     const domicile: Record<string, string[]> = {
@@ -2179,20 +2179,20 @@ export class RealAstrologyEngine {
     return transitInRelevantHouse || natalInRelevantHouse || angleRelevant || isRuler
   }
 
-  // Peso por duraÃƒÂ§ÃƒÂ£o/inÃƒÂ©rcia do par de planetas (privilegia lentos, atenua muito rÃƒÂ¡pidos)
+  // Peso por duração/inércia do par de planetas (privilegia lentos, atenua muito rápidos)
   private static getPlanetDurationWeight(transitName: string, natalName: string): number {
     const slow: Record<string, number> = { Jupiter:1.1, Saturn:1.2, Uranus:1.25, Neptune:1.25, Pluto:1.25 }
     const fast: Record<string, number> = { Moon:0.85, Mercury:0.9 }
     let w = 1.0
     if (slow[transitName]) w *= slow[transitName]
     if (fast[transitName]) w *= fast[transitName]
-    // leve reforÃƒÂ§o se alvo natal ÃƒÂ© luminar
+    // leve reforço se alvo natal é luminar
     if (natalName === 'Sun' || natalName === 'Moon') w *= 1.05
     return w
   }
 
   private static getAspectScore(aspect: RealAspect): number {
-              // Peso por tipo (corrigido para lÃƒÂ³gica astrolÃƒÂ³gica)
+              // Peso por tipo (corrigido para lógica astrológica)
           const weights: Record<string, number> = {
             'conjuncao': 1.0,      // Neutro
             'oposicao': -0.6,      // Negativo
@@ -2206,7 +2206,7 @@ export class RealAstrologyEngine {
           }
           const w = weights[aspect.type] ?? 0.0
 
-          // Aplicante ganha bÃƒÂ´nus
+          // Aplicante ganha bônus
           const applyingBonus = aspect.isApplying ? 1.15 : 1.0
           // Proximidade do aspecto (orb menor = mais forte)
           // Orbe base por tipo
@@ -2219,15 +2219,15 @@ export class RealAstrologyEngine {
           
           // Score baseado no peso do aspecto (pode ser negativo)
           const baseScore = w * proximity * applyingBonus
-          const score = 50 + (baseScore * 50) // 50 ÃƒÂ© o centro neutro
+          const score = 50 + (baseScore * 50) // 50 é o centro neutro
 
     return Math.max(0, Math.min(100, score))
   }
 
-  // Ã°Å¸Å’Å¸ NOVOS MÃƒâ€°TODOS PARA FUNCIONALIDADES GRATUITAS
+  // 🌟 NOVOS MÉTODOS PARA FUNCIONALIDADES GRATUITAS
 
   /**
-   * Cria comparaÃƒÂ§ÃƒÂµes entre posiÃƒÂ§ÃƒÂµes natais e atuais
+   * Cria comparações entre posições natais e atuais
    */
   private static createPlanetComparisons(
 natalPlanets: RealPlanetPosition[],
@@ -2241,7 +2241,7 @@ baseDate: Date
       const natalPlanet = natalPlanets.find(p => p.name === currentPlanet.name)
       if (!natalPlanet) continue
 
-      // Aspectos planetÃƒÂ¡rios para este planeta
+      // Aspectos planetários para este planeta
         const planetaryAspects = this.calculateRealAspects(currentPlanets)
           .filter(aspect => aspect.planet1 === currentPlanet.name || aspect.planet2 === currentPlanet.name)
           .map(aspect => {
@@ -2306,7 +2306,7 @@ baseDate: Date
 ): HouseAspect[] {
     const houseAspects: HouseAspect[] = []
     const aspectTypes = [
-      // Orbe fixo para casas: 0.5Ã‚Â°
+      // Orbe fixo para casas: 0.5°
       { name: 'conjuncao', degrees: 0, orb: 0.5 },
       { name: 'sextil', degrees: 60, orb: 0.5 },
       { name: 'quadratura', degrees: 90, orb: 0.5 },
@@ -2430,12 +2430,12 @@ baseDate: Date
   }
 
   /**
-   * Ã°Å¸Å’Å¸ NOVO: Cria anÃƒÂ¡lise completa de status planetÃƒÂ¡rios
+   * 🌟 NOVO: Cria análise completa de status planetários
    */
   private static createPlanetaryStatusAnalysis(
     planetsWithStatus: RealPlanetPosition[]
   ): PlanetaryStatusAnalysis {
-    // Filtrar planetas que tÃƒÂªm status calculado
+    // Filtrar planetas que têm status calculado
     const planetsWithValidStatus = planetsWithStatus.filter(p => p.planetaryStatus)
     
     if (planetsWithValidStatus.length === 0) {
@@ -2452,11 +2452,11 @@ baseDate: Date
           'Fraco': [],
           'Muito Fraco': []
         },
-        recommendations: ['Status planetÃƒÂ¡rios nÃƒÂ£o disponÃƒÂ­veis']
+        recommendations: ['Status planetários não disponíveis']
       }
     }
 
-    // Calcular score geral (mÃƒÂ©dia ponderada)
+    // Calcular score geral (média ponderada)
     const totalScore = planetsWithValidStatus.reduce((sum, planet) => {
       return sum + (planet.planetaryStatus?.score || 0)
     }, 0)
@@ -2480,7 +2480,7 @@ baseDate: Date
       status: sortedByScore[sortedByScore.length - 1].planetaryStatus!
     }
 
-    // Agrupar planetas por nÃƒÂ­vel
+    // Agrupar planetas por nível
     const planetsByLevel: Record<PlanetaryStatusLevel, string[]> = {
       'Muito Forte': [],
       'Forte': [],
@@ -2497,7 +2497,7 @@ baseDate: Date
       }
     })
 
-    // Gerar recomendaÃƒÂ§ÃƒÂµes baseadas na anÃƒÂ¡lise
+    // Gerar recomendações baseadas na análise
     const recommendations = this.generatePlanetaryRecommendations(planetsByLevel, overallLevel, strongestPlanet, weakestPlanet)
 
     return {
@@ -2511,7 +2511,7 @@ baseDate: Date
   }
 
   /**
-   * Classifica o nÃƒÂ­vel geral baseado no score medio
+   * Classifica o nível geral baseado no score medio
    */
   private static classifyOverallPlanetaryLevel(score: number): PlanetaryStatusLevel {
     if (score >= 8) return 'Muito Forte'
@@ -2523,7 +2523,7 @@ baseDate: Date
   }
 
   /**
-   * Gera recomendaÃƒÂ§ÃƒÂµes baseadas na anÃƒÂ¡lise planetÃƒÂ¡ria
+   * Gera recomendações baseadas na análise planetária
    */
   private static generatePlanetaryRecommendations(
     planetsByLevel: Record<PlanetaryStatusLevel, string[]>,
@@ -2533,42 +2533,42 @@ baseDate: Date
   ): string[] {
     const recommendations: string[] = []
 
-    // RecomendaÃƒÂ§ÃƒÂµes baseadas no nÃƒÂ­vel geral
+    // Recomendações baseadas no nível geral
     if (overallLevel === 'Muito Forte') {
-      recommendations.push('Ã°Å¸Å’Å¸ Excelente momento para iniciativas importantes e tomada de decisÃƒÂµes')
-      recommendations.push('Ã°Å¸â€™Âª Aproveite a forÃƒÂ§a planetÃƒÂ¡ria para projetos desafiadores')
+      recommendations.push('🌟 Excelente momento para iniciativas importantes e tomada de decisões')
+      recommendations.push('💪 Aproveite a força planetária para projetos desafiadores')
     } else if (overallLevel === 'Forte') {
-      recommendations.push('Ã¢Å“â€¦ Bom momento para avanÃƒÂ§ar em objetivos pessoais')
-      recommendations.push('Ã°Å¸Å½Â¯ Foque em ÃƒÂ¡reas onde vocÃƒÂª se sente mais confiante')
+      recommendations.push('✅ Bom momento para avançar em objetivos pessoais')
+      recommendations.push('🎯 Foque em áreas onde você se sente mais confiante')
     } else if (overallLevel === 'Moderado') {
       recommendations.push('Ã¢Å¡â€“Ã¯Â¸Â Momento equilibrado - mantenha consistÃƒÂªncia em suas aÃƒÂ§ÃƒÂµes')
       recommendations.push('Ã°Å¸â€â€ž Aproveite para revisar e ajustar estratÃƒÂ©gias')
     } else if (overallLevel === 'Neutro') {
-      recommendations.push('Ã°Å¸Å’Â± PerÃƒÂ­odo de estabilidade - ideal para manutenÃƒÂ§ÃƒÂ£o e planejamento')
-      recommendations.push('Ã°Å¸â€œâ€¹ Foque em tarefas rotineiras e organizaÃƒÂ§ÃƒÂ£o')
+      recommendations.push('🌱 Período de estabilidade - ideal para manutenção e planejamento')
+      recommendations.push('📋 Foque em tarefas rotineiras e organização')
     } else if (overallLevel === 'Fraco') {
       recommendations.push('Ã¢Å¡Â Ã¯Â¸Â Momento desafiador - evite decisÃƒÂµes importantes')
       recommendations.push('Ã°Å¸â€ºÂ¡Ã¯Â¸Â Foque em autocuidado e proteÃƒÂ§ÃƒÂ£o')
     } else {
-      recommendations.push('Ã°Å¸Å¡Â¨ PerÃƒÂ­odo crÃƒÂ­tico - priorize seguranÃƒÂ§a e estabilidade')
+      recommendations.push('🚨 Período crítico - priorize segurança e estabilidade')
       recommendations.push('Ã°Å¸â„¢Â Busque apoio e evite riscos desnecessÃƒÂ¡rios')
     }
 
-    // RecomendaÃƒÂ§ÃƒÂµes especÃƒÂ­ficas por planeta
+    // Recomendações específicas por planeta
     if (strongestPlanet.status.level === 'Muito Forte') {
-      recommendations.push(`Ã°Å¸Å¡â‚¬ ${strongestPlanet.name} estÃƒÂ¡ excepcional - aproveite sua energia mÃƒÂ¡xima`)
+      recommendations.push(`🚀 ${strongestPlanet.name} está excepcional - aproveite sua energia máxima`)
     }
     
     if (weakestPlanet.status.level === 'Muito Fraco') {
-      recommendations.push(`Ã°Å¸â€™Â¡ ${weakestPlanet.name} precisa de atenÃƒÂ§ÃƒÂ£o especial - trabalhe suas limitaÃƒÂ§ÃƒÂµes`)
+      recommendations.push(`💡 ${weakestPlanet.name} precisa de atenção especial - trabalhe suas limitações`)
     }
 
-    // RecomendaÃƒÂ§ÃƒÂµes baseadas na distribuiÃƒÂ§ÃƒÂ£o
+    // Recomendações baseadas na distribuição
     const strongPlanets = planetsByLevel['Muito Forte'].length + planetsByLevel['Forte'].length
     const weakPlanets = planetsByLevel['Fraco'].length + planetsByLevel['Muito Fraco'].length
 
     if (strongPlanets > weakPlanets) {
-      recommendations.push('Ã°Å¸Å½â€° Maioria dos planetas estÃƒÂ¡ forte - momento propÃƒÂ­cio para expansÃƒÂ£o')
+      recommendations.push('🎉 Maioria dos planetas está forte - momento propício para expansão')
     } else if (weakPlanets > strongPlanets) {
       recommendations.push('Ã°Å¸â€Â§ Maioria dos planetas estÃƒÂ¡ fraca - foco em recuperaÃƒÂ§ÃƒÂ£o e fortalecimento')
     }
