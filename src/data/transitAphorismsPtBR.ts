@@ -118,4 +118,57 @@ export const TRANSIT_APHORISMS_PTBR: Record<string, string> = {
   'transit:venus|quadratura|sun': 'Agradar a todos é desagradar a si.',
   'transit:venus|trigono|moon': 'Casa em paz é o melhor perfume.',
   'transit:venus|quadratura|saturn': 'Afeto medido demais deixa de aquecer.',
+
+  // ─── OS QUATRO ÂNGULOS ────────────────────────────────────────────────────
+  //
+  // ⚠️ LOTE MEDIDO, não escolhido a dedo. O catálogo cobria quase só planetas
+  // como alvo — Sol 30, Lua 16, Vênus 15 — contra 5 no Meio do Céu, 1 no
+  // Ascendente e ZERO no Fundo do Céu e no Descendente. Só que os trânsitos
+  // que de fato aparecem caem muito sobre os ângulos: medindo 60 contas, seis
+  // dos quinze pares mais frequentes têm um ângulo como alvo, e nenhum deles
+  // tinha frase.
+  //
+  // O efeito era um slot de epígrafe permanentemente vazio para quem tem o
+  // céu mexendo nos ângulos — que é quase todo mundo.
+  //
+  // Os quatro ângulos, em uma linha cada: ASC é como você chega; DSC, quem
+  // vem ao seu encontro; MC, o que o mundo vê; IC, de onde você vem.
+
+  // Plutão nos ângulos — o mais frequente da base inteira
+  'transit:pluto|conjuncao|meio_do_ceu': 'O que você construiu só mostra o que é quando é testado por dentro.',
+  'transit:pluto|oposicao|fundo_do_ceu': 'Mexer na raiz balança a copa inteira — e é na raiz que se mexe.',
+  'transit:pluto|quadratura|descendente': 'Laço que não aguenta verdade não era laço, era hábito.',
+  'transit:pluto|quadratura|ascendente': 'A pele velha coça antes de sair.',
+  'transit:pluto|conjuncao|ascendente': 'Quem atravessa o fogo não volta com a mesma cara.',
+  'transit:pluto|oposicao|ascendente': 'O espelho que incomoda é o que está limpo.',
+
+  // Netuno nos ângulos — dissolve contorno, e contorno é o que ângulo é
+  'transit:neptune|trigono|descendente': 'Entre quem escuta, o silêncio também diz.',
+  'transit:neptune|quincuncio|descendente': 'Nem todo desencontro é desencontro: alguns são fuso horário.',
+  'transit:neptune|trigono|fundo_do_ceu': 'Casa onde se sonha é casa que repara.',
+  'transit:neptune|conjuncao|ascendente': 'Contorno que se dissolve deixa ver o que havia dentro.',
+
+  // Urano nos ângulos — a virada que não pede licença
+  'transit:uranus|trigono|meio_do_ceu': 'Porta que abre sozinha costuma dar no lugar certo.',
+  'transit:uranus|sextil|fundo_do_ceu': 'Mudar os móveis muda o morador.',
+  'transit:uranus|conjuncao|ascendente': 'Quem se surpreende consigo ainda está vivo.',
+  'transit:uranus|quadratura|meio_do_ceu': 'O telhado voa primeiro na casa que não respirava.',
+
+  // Saturno nos ângulos — o peso que também sustenta
+  'transit:saturn|conjuncao|fundo_do_ceu': 'Alicerce se visita por baixo, no escuro, sem plateia.',
+  'transit:saturn|conjuncao|descendente': 'Quem fica depois da festa é quem se conta.',
+
+  // Sol e Lua nos ângulos — rápidos, mas é deles que o dia fala
+  'transit:sun|quadratura|descendente': 'Dois querendo ter razão fazem três problemas.',
+  'transit:sun|trigono|sun': 'Dia em que o motor pega de primeira: use para subir a ladeira.',
+  'transit:moon|trigono|pluto': 'Sentimento fundo não pede permissão, pede passagem.',
+
+  // Os pares de planeta mais frequentes que ainda não tinham frase
+  'transit:pluto|trigono|jupiter': 'Crescer por dentro não aparece na foto, mas muda o tamanho da roupa.',
+  'transit:pluto|sesquiquadratura|moon': 'Incômodo sem nome costuma ser aviso sem tradutor.',
+  'transit:pluto|sesquiquadratura|mars': 'Força contida vira pressão; pressão sem saída vira estrago.',
+  'transit:jupiter|trigono|mercury': 'Cabeça clara é janela aberta: aproveite antes do vento virar.',
+  'transit:uranus|conjuncao|jupiter': 'A sorte grande chega sem avisar e não espera você arrumar a casa.',
+  'transit:mars|quadratura|jupiter': 'Passo maior que a perna chega mais rápido ao chão.',
+  'transit:mars|trigono|uranus': 'Coragem com jeito abre o que a força sozinha emperra.',
 }

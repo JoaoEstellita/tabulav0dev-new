@@ -12,6 +12,7 @@ import TextoComGlossario from './TextoComGlossario'
 import { sintetizarODia } from '../utils/sinteseDoDia'
 import { janelaEmPalavras, type IdiomaLeitura } from '../utils/leituraDoDia'
 import ReadingDetailModal from './ReadingDetailModal'
+import { resolveTransitAphorism } from '../utils/transitAphorism'
 
 /**
  * A leitura do dia: um aviso curto, e o resto a um toque.
@@ -189,6 +190,27 @@ export default function FraseDoDia({ transitos }: Props) {
         titulo: partes[0].titulo,
         quando: partes[0].quando,
         casa: partes[0].casa,
+        /**
+         * ⚠️ O AFORISMO EXISTIA E NÃO CHEGAVA À TELA. `resolveTransitAphorism`
+         * e o slot `epigraph` do modal já estavam prontos — o modal das áreas e
+         * o dos grupos já os usavam — e só este caminho não ligava os dois.
+         *
+         * ⚠️ `null` é o caso COMUM, não a exceção: a cobertura é de 87 das 724
+         * chaves, e nos trânsitos mais frequentes ela é bem menor. O modal tem
+         * de tratar ausência como "não mostra nada", nunca como espaço vazio.
+         *
+         * ⚠️ Só com UM aspecto. Com dois, a frase de efeito de um deles seria
+         * apresentada como se resumisse os dois.
+         */
+        epigrafe: partes.length === 1 ? resolveTransitAphorism(primeiro, language) : null,
+        /**
+         * A origem técnica — "Plutão em conjunção ao Meio do Céu".
+         *
+         * Vai no subtítulo e não no título porque o título é o que a pessoa
+         * tocou; e é ela que leva o nome do planeta de que o modal extrai a
+         * imagem, quando o título for um curado como "Prova de maturidade".
+         */
+        tecnico: partes.length === 1 ? partes[0].titulo : null,
         // Um corpo só, com o título de cada aspecto separando os textos quando
         // há mais de um — senão os dois viram um parágrafo sem dono.
         corpo: partes.length === 1
@@ -555,6 +577,15 @@ export default function FraseDoDia({ transitos }: Props) {
             ? ((fraseAberta != null ? leitura.frases[fraseAberta]?.fonte : '') || '')
             : leituraDaFrase.titulo
         }
+        // ⚠️ A ORIGEM TÉCNICA, que faltava. Quando o título é um curado
+        // ("Prova de maturidade"), nada na tela dizia de que trânsito ele veio
+        // — e é desta linha que o modal extrai o planeta para a imagem.
+        subtitle={leituraDaFrase?.tecnico && leituraDaFrase.tecnico !== leituraDaFrase.titulo
+          ? leituraDaFrase.tecnico
+          : null}
+        // A frase de efeito do catálogo. Ausente na maioria das chaves — o
+        // modal já trata `null` como "não mostra nada".
+        epigraph={leituraDaFrase?.epigrafe || null}
         timingLabel={[
           leituraDaFrase?.quando || (fraseAberta != null ? leitura.frases[fraseAberta]?.quando : ''),
           leituraDaFrase?.casa ? `${tl('Casa', 'House', 'Casa', 'Casa')} ${leituraDaFrase.casa}` : '',
