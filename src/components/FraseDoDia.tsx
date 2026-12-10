@@ -52,6 +52,16 @@ type TransitoRico = {
 
 interface Props {
   transitos?: TransitoRico[] | null
+  /**
+   * O nível do dia que o motor calculou: `critico`, `desafiador`, `neutro` ou
+   * `bom`.
+   *
+   * ⚠️ Vem do backend e NÃO é derivado do balanço tenso×fácil que já aparece ao
+   * lado. São contas diferentes — o nível pondera força e orbe, o balanço só
+   * conta — e recalcular aqui faria a mesma tela dar duas respostas para "como
+   * está o dia".
+   */
+  nivelDoDia?: string | null
   /** Pares [chave, área] — mantido para compatibilidade; o status tem cards próprios. */
   areas?: ReadonlyArray<readonly [string, any]>
 }
@@ -61,11 +71,13 @@ const MAX_DETALHES = 4
 
 const forca = (t: TransitoRico) => (typeof t.strength === 'number' ? t.strength : 0)
 
-export default function FraseDoDia({ transitos }: Props) {
+export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
   const { language } = useAppLanguage()
   const [aberto, setAberto] = useState(false)
   // Qual frase está com a leitura completa aberta (índice), ou null.
   const [fraseAberta, setFraseAberta] = useState<number | null>(null)
+  // Destaques (as frases da síntese) ou a lista crua de todos os trânsitos.
+  const [vendoTodos, setVendoTodos] = useState(false)
   const tl = (pt: string, en: string, es: string, it: string) =>
     language === 'en-US' ? en : language === 'es-ES' ? es : language === 'it-IT' ? it : pt
 
@@ -259,7 +271,31 @@ export default function FraseDoDia({ transitos }: Props) {
       { tensos: 0, faceis: 0, neutros: 0 },
     )
 
-    return { aviso, detalhes, frases, leiturasDasFrases, contagem, total: ordenados.length }
+    /**
+     * TODOS OS TRÂNSITOS, sem interpretação — a vista de consulta.
+     *
+     * ⚠️ Não é "os destaques com mais itens": as frases vêm da SÍNTESE, que lê
+     * o céu em camadas e junta trânsitos convergentes. Esta lista é o material
+     * bruto, para quem quer conferir se algo que sabe estar ativo aparece. Um
+     * uso não substitui o outro.
+     *
+     * ⚠️ Sem corpo de texto aqui: seria repetir, em lista, o que o toque na
+     * frase já abre — e foi essa duplicação que tirou a lista da tela antes.
+     */
+    const todos = ordenados.map((t) => {
+      const natureza = aspectNature(String(t.type))
+      return {
+        chave: `${t.transitPlanet}|${t.type}|${t.natalPlanet}`,
+        aspecto: buildTransitTitle(
+          { transitPlanet: t.transitPlanet, aspectLabel: t.type, targetLabel: t.natalPlanet },
+          language as any,
+        ),
+        quando: janelaEmPalavras(t.window, idioma),
+        cor: natureza === 'desafiador' ? '#f2544b' : natureza === 'harmonico' ? '#4ade80' : '#8d94a8',
+      }
+    })
+
+    return { aviso, detalhes, frases, leiturasDasFrases, contagem, todos, total: ordenados.length }
   }, [transitos, language])
 
   if (!leitura) return null
@@ -495,6 +531,21 @@ export default function FraseDoDia({ transitos }: Props) {
     faceis ? tl(`${faceis} favorecem`, `${faceis} favour you`, `${faceis} favorecen`, `${faceis} favoriscono`) : '',
   ].filter(Boolean)
 
+  /**
+   * ⚠️ OS QUATRO NÍVEIS QUE O MOTOR PRODUZ, medidos em 60 contas: desafiador
+   * 26, crítico 18, neutro 10, bom 6. Nível desconhecido não vira pílula — um
+   * rótulo inventado para um valor que o motor não emitiu afirmaria algo que
+   * ninguém calculou.
+   */
+  const pilulaDoNivel = (() => {
+    const n = String(nivelDoDia || '').trim().toLowerCase()
+    if (n === 'critico') return { rotulo: tl('Crítico', 'Critical', 'Critico', 'Critico'), cor: '#ff8a93', fundo: 'rgba(242,84,75,0.16)' }
+    if (n === 'desafiador') return { rotulo: tl('Desafiador', 'Challenging', 'Desafiante', 'Impegnativo'), cor: '#f5c66b', fundo: 'rgba(245,158,11,0.16)' }
+    if (n === 'bom') return { rotulo: tl('Bom', 'Good', 'Bueno', 'Buono'), cor: '#6ee7b7', fundo: 'rgba(16,185,129,0.16)' }
+    if (n === 'neutro') return { rotulo: tl('Neutro', 'Neutral', 'Neutro', 'Neutro'), cor: '#b9c0d4', fundo: 'rgba(255,255,255,0.08)' }
+    return null
+  })()
+
   return (
     <View style={[s.caixa, !aberto && s.caixaFechada]}>
       {/* A contagem ao LADO do rótulo, não numa linha própria: ela é a
@@ -526,6 +577,21 @@ export default function FraseDoDia({ transitos }: Props) {
       >
         <Text style={s.rotulo}>{tl('O seu dia', 'Your day', 'Tu dia', 'La tua giornata')}</Text>
 
+        {/* ⚠️ O NÍVEL DO DIA, em palavra. O balanço ao lado conta trânsitos
+            ("23 atenção, 17 a favor") e isso NÃO é a mesma coisa: o nível vem
+            do motor e pondera força e orbe, então um dia com muitos tensos
+            fracos não é igual a um com poucos fortes. Contar não responde
+            "como está o dia" — a palavra responde.
+
+            ⚠️ Vem pronto do backend. Derivar daqui faria a mesma tela dar duas
+            respostas para a mesma pergunta, que é como a roda e o cartão já
+            discordaram antes neste app. */}
+        {pilulaDoNivel ? (
+          <View style={[s.pilula, { backgroundColor: pilulaDoNivel.fundo }]}>
+            <Text style={[s.pilulaTexto, { color: pilulaDoNivel.cor }]}>{pilulaDoNivel.rotulo}</Text>
+          </View>
+        ) : null}
+
         {tensos || faceis ? (
           <View style={s.balanco}>
             {tensos ? (
@@ -552,7 +618,56 @@ export default function FraseDoDia({ transitos }: Props) {
 
       {aberto ? (
         <View style={s.detalhe}>
-          {GRUPOS.map((g) => {
+          {/* ⚠️ DESTAQUES OU TODOS, e o alternador fica AQUI dentro — não no
+              cabeçalho fechado. Fechado o box é uma tarja de uma linha, por
+              decisão medida: a versão anterior trazia quatro a cinco linhas de
+              astrologia antes de qualquer decisão de ler. Um alternador lá em
+              cima controlaria algo que não está na tela.
+
+              ⚠️ "Destaques" são as frases da síntese — o céu lido em camadas,
+              não os trânsitos de maior força. "Todos" lista o que sobrou, sem
+              interpretação: é consulta, não leitura. São usos diferentes, e por
+              isso um não substitui o outro. */}
+          {leitura.total > leitura.frases.length ? (
+            <View style={s.alternador} accessibilityRole="radiogroup">
+              <Pressable
+                onPress={() => setVendoTodos(false)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: !vendoTodos }}
+                style={[s.alternadorBtn, !vendoTodos && s.alternadorBtnAtivo]}
+                hitSlop={6}
+              >
+                <Text style={[s.alternadorTexto, !vendoTodos && s.alternadorTextoAtivo]}>
+                  {tl('Destaques', 'Highlights', 'Destacados', 'In evidenza')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setVendoTodos(true)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: vendoTodos }}
+                style={[s.alternadorBtn, vendoTodos && s.alternadorBtnAtivo]}
+                hitSlop={6}
+              >
+                <Text style={[s.alternadorTexto, vendoTodos && s.alternadorTextoAtivo]}>
+                  {tl('Todos', 'All', 'Todos', 'Tutti')} {leitura.total}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {vendoTodos ? (
+            <View style={s.listaCrua}>
+              {leitura.todos.map((t) => (
+                <View key={t.chave} style={s.linhaCrua}>
+                  <View style={[s.pontoCru, { backgroundColor: t.cor }]} />
+                  <Text style={s.linhaCruaNome} numberOfLines={1}>{t.aspecto}</Text>
+                  {t.quando ? <Text style={s.linhaCruaQuando} numberOfLines={1}>{t.quando}</Text> : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {vendoTodos ? null : GRUPOS.map((g) => {
             const doGrupo = frasesDoGrupo(g.chave)
             if (!doGrupo.length) return null
             return (
@@ -775,6 +890,21 @@ const s = StyleSheet.create({
   // ⚠️ Sem `marginBottom`: ele existia de quando o rótulo era título de um
   // bloco com texto embaixo. Na tarja, o rótulo divide a linha com o balanço e
   // o botão, e a margem só desalinhava os três verticalmente.
+  // A pílula do nível: encostada no rótulo, porque qualifica o rótulo.
+  pilula: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 5,
+    marginLeft: 6,
+  },
+  pilulaTexto: {
+    // ⚠️ 14px, o piso. "Desafiador" é para LER — o degrau `etiqueta` de 11px
+    // vale só para CAPS que se localiza sem ler, e esta palavra é o veredito
+    // do dia, não um marcador de seção.
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
   rotulo: {
     color: '#8d94a8',
     fontSize: 11,
@@ -787,6 +917,57 @@ const s = StyleSheet.create({
   // lista virava oito parágrafos iguais e nada se destacava.
   texto: { color: '#edf0f6', fontSize: 17, lineHeight: 26 },
 
+  // O alternador: mesmo gesto do botão de vistas das áreas, para o app ter um
+  // jeito só de dizer "a mesma coisa, de outro jeito".
+  alternador: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    gap: 2,
+    padding: 2,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    marginBottom: 12,
+  },
+  alternadorBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  alternadorBtnAtivo: {
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  alternadorTexto: {
+    // ⚠️ 14px: rótulo de botão é para ler antes de tocar.
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#8d94a8',
+  },
+  alternadorTextoAtivo: {
+    color: '#e6e9f2',
+  },
+  listaCrua: {
+    gap: 6,
+  },
+  linhaCrua: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 5,
+  },
+  pontoCru: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  linhaCruaNome: {
+    flex: 1,
+    fontSize: 14,
+    color: '#c8cde0',
+  },
+  linhaCruaQuando: {
+    fontSize: 14,
+    color: '#7f8aa3',
+  },
   detalhe: { marginTop: 14 },
   bloco: { marginBottom: 14 },
   blocoRotulo: {

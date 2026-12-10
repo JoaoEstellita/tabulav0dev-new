@@ -130,7 +130,11 @@ describe('o que não pode voltar', () => {
     // baixo) e isso nao importa — importa que nenhum toque leve a outro lugar,
     // e que nenhum esteja DENTRO do texto.
     const toques = [...new Set(FRASE.match(/onPress=\{[^}]*\}/g) || [])]
-    const destinoValido = (t: string) => /setFraseAberta|alternar/.test(t)
+    // ⚠️ TRÊS destinos agora, e o terceiro entrou com o alternador
+    // Destaques/Todos — um CONTROLE, fora do texto, como os outros dois. O que
+    // este teste protege não é a quantidade de destinos: é que nenhum toque
+    // esteja DENTRO de uma frase, que foi o padrão descartado duas vezes.
+    const destinoValido = (t: string) => /setFraseAberta|alternar|setVendoTodos/.test(t)
     const invasores = toques.filter((t) => !destinoValido(t))
     expect(invasores, `toque com destino inesperado:
 ${invasores.join('\n')}`).toEqual([])
@@ -163,7 +167,15 @@ ${invasores.join('\n')}`).toEqual([])
   })
 
   it('a Home monta a frase sem passar ação nenhuma', () => {
-    expect(HOME).toMatch(/<FraseDoDia[\s\S]{0,200}\/>/)
+    // ⚠️ A REGRA É "NENHUM HANDLER", e não "o bloco é curto". A primeira versão
+    // media o call site com um limite de 200 caracteres — um comentário a mais
+    // ali derrubava o teste sem que nada de errado tivesse acontecido. Medir a
+    // forma no lugar da intenção produz vermelho que ensina a afrouxar teste.
+    const bloco = HOME.match(/<FraseDoDia[\s\S]*?\/>/)
+    expect(bloco, 'a Home deixou de montar FraseDoDia').toBeTruthy()
+
+    const handlers = [...new Set(bloco![0].match(/\bon[A-Z]\w*=/g) || [])]
+    expect(handlers, 'a Home voltou a passar ação para dentro da frase').toEqual([])
     expect(HOME).not.toContain('onAbrirTransito')
   })
 })

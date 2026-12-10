@@ -740,6 +740,10 @@ export default function HomeScreen() {
           <FraseDoDia
             transitos={transitData?.dailyOverview?.personalTodayRich}
             areas={orderedLifeAreas}
+            // ⚠️ O nível vem PRONTO do motor; a tela não o recalcula. O balanço
+            // tenso×fácil ao lado é outra conta (contagem, não ponderação), e
+            // derivar o nível aqui faria a mesma linha dar duas respostas.
+            nivelDoDia={backendStatusPersonal?.level ?? null}
           />
         </View>
 
