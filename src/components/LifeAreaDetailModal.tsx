@@ -27,6 +27,7 @@ import { buildTransitTitle as buildSharedTransitTitle } from '../utils/transitPr
 import { buildUnifiedTransitNarrative } from '../utils/astroInterpretation'
 import { useAppLanguage } from '../hooks/useAppLanguage'
 import { translatePlanet as translatePlanetLabel } from '../utils/astro/pt'
+import { fundirPorPassagem } from '../utils/dedupeTransitos'
 import { getPlanetImageUri, type PlanetKey } from '../config/planetImageSource'
 import { auth } from '../config/firebase'
 import { ensureStatusPolicyLoaded, getStatusPolicySnapshot } from '../services/status/StatusPolicyService'
@@ -1406,42 +1407,26 @@ export const LifeAreaDetailModal = React.memo(function LifeAreaDetailModal({
   const volatility01 = normalizeMetric01((astrologyData as any)?.statusPersonal?.volatility)
   const signalLevel = getSignalLevel(confidence01)
   const volatilityLevel = getVolatilityLevel(volatility01)
-  // Prioriza sempre a lista astrológica completa da área e adiciona itens legados ausentes.
-  const buildTransitIdentityKey = React.useCallback((transit: any) => {
-    const targetHouse =
-      transit?.target?.house ??
-      transit?.natalHouseImpacted ??
-      transit?.natalHouse ??
-      ''
-    const targetLabel =
-      transit?.natalPlanet ||
-      transit?.target?.natalPlanet ||
-      transit?.target?.angle ||
-      (targetHouse !== '' ? `HOUSE_${targetHouse}` : 'NA')
-
-    return [
-      toIdentityToken(transit?.transitPlanet || 'NA'),
-      toIdentityToken(targetLabel),
-      toIdentityToken(transit?.type || transit?.aspectName || 'NA'),
-      safeFixed(transit?.orb ?? 0, 3),
-      transit?.isApplying === true ? 'A' : transit?.isApplying === false ? 'S' : 'U',
-      toIdentityToken(transit?.phase || ''),
-      toIdentityToken(transit?.window?.start || transit?.startAt || ''),
-    ].join('|')
-  }, [])
-
+  /**
+   * ⚠️ DUAS FONTES, UM TRÂNSITO. A lista junta o motor local do aparelho com o
+   * `userStatus` do backend, e o mesmo contato chega pelos dois com números
+   * levemente diferentes. A chave de identidade usada aqui antes comparava orbe
+   * (três decimais), `isApplying`, `phase` e o início da janela — valores que
+   * mudam com o tempo e que cada motor calcula do seu jeito, então ela NUNCA
+   * batia e o usuário via o mesmo trânsito duas vezes, um cartão dizendo "Em
+   * aproximação, até 17/01" e o outro "Afastando, até 22/12".
+   *
+   * ⚠️ E NÃO DÁ PARA DEDUPLICAR SÓ POR PLANETA + ASPECTO + ALVO: um planeta
+   * retrógrado repete o mesmo aspecto com o mesmo ponto natal — Marte faz a
+   * quadratura com um Júpiter natal três vezes seguidas. O critério é a
+   * sobreposição de janela; ver `utils/dedupeTransitos.ts`.
+   */
   const transitItems = React.useMemo(() => {
     const fromBackend = backendActiveTransits.map(mapTransitToReal)
-    const merged = [...activeTransits]
-    const seen = new Set(activeTransits.map((t) => buildTransitIdentityKey(t)))
-    fromBackend.forEach((t) => {
-      const key = buildTransitIdentityKey(t)
-      if (seen.has(key)) return
-      seen.add(key)
-      merged.push(t)
-    })
+    const merged = fundirPorPassagem([...activeTransits, ...fromBackend])
     return merged.sort((a, b) => b.strength - a.strength)
-  }, [activeTransits, backendActiveTransits, buildTransitIdentityKey])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTransits, backendActiveTransits])
   const totalTransitStrength = activeTransits.reduce((sum, t) => sum + safeNumber(t.strength), 0)
 
   /**
