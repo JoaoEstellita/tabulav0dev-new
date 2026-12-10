@@ -13,6 +13,7 @@ import { sintetizarODia } from '../utils/sinteseDoDia'
 import { janelaEmPalavras, type IdiomaLeitura } from '../utils/leituraDoDia'
 import ReadingDetailModal from './ReadingDetailModal'
 import { resolveTransitAphorism } from '../utils/transitAphorism'
+import { paragrafoDoTempo } from '../utils/paragrafoDoTempo'
 
 /**
  * A leitura do dia: um aviso curto, e o resto a um toque.
@@ -239,9 +240,35 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
         tecnico: partes.length === 1 ? partes[0].titulo : null,
         // Um corpo só, com o título de cada aspecto separando os textos quando
         // há mais de um — senão os dois viram um parágrafo sem dono.
-        corpo: partes.length === 1
-          ? partes[0].corpo
-          : partes.map((p) => `${p.titulo}\n${p.corpo}`).join('\n\n'),
+        /**
+         * ⚠️ O PARÁGRAFO DO TEMPO ENTRA AQUI, depois do texto do catálogo.
+         *
+         * O catálogo descreve o TRÂNSITO; este parágrafo descreve a passagem
+         * dele POR ESTA PESSOA — quanto dura, onde ela está, quanto falta. Os
+         * 724 textos curados dizem igual para quem está no segundo mês e para
+         * quem está no décimo terceiro de uma travessia de catorze meses, que é
+         * a mesma informação servindo a duas situações opostas.
+         *
+         * ⚠️ DEPOIS, e não antes: a pessoa veio da frase de efeito e quer saber
+         * o que aquilo é. O tempo responde a pergunta seguinte, não a primeira.
+         *
+         * ⚠️ Só com UM aspecto. Com dois, as janelas diferem, e um parágrafo de
+         * tempo no singular falaria pelos dois sem ser verdade para nenhum.
+         */
+        corpo: (() => {
+          const base = partes.length === 1
+            ? partes[0].corpo
+            : partes.map((p) => `${p.titulo}\n${p.corpo}`).join('\n\n')
+          if (partes.length !== 1) return base
+          const janelaDoPrimeiro = (primeiro as any)?.window
+          const tempo = paragrafoDoTempo(
+            janelaDoPrimeiro
+              ? { inicio: janelaDoPrimeiro.start, fim: janelaDoPrimeiro.end }
+              : null,
+            idioma as any,
+          )
+          return tempo ? `${base}\n\n${tempo}` : base
+        })(),
         natureza: aspectNature(String((primeiro as any)?.type || '')),
         // Com dois, o título do modal não pode ser o do primeiro: ele diria
         // menos do que a linha que a pessoa tocou.
