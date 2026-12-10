@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { getPlanetImageUri, type PlanetKey } from '../config/planetImageSource'
 import { progressoDaJanela } from '../utils/progressoDaJanela'
+import { escurecerParaFundoClaro } from '../utils/corParaFundoClaro'
 import { useAppLanguage } from '../hooks/useAppLanguage'
 import { translatePlanet } from '../utils/astro/pt'
 type ReadingDetailModalProps = {
@@ -286,17 +287,17 @@ export default function ReadingDetailModal({
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <LinearGradient colors={['#101936', '#1C2A56']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={['#FFFFFF', '#F4F2FC']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroLeft}>
               {imageUri ? (
                 <Image source={{ uri: imageUri }} style={styles.heroImage} resizeMode="cover" />
               ) : planetKey ? (
                 <View style={styles.heroFallback}>
-                  <Ionicons name={PLANET_FALLBACK_ICON[planetKey] as any} size={18} color="#F8FAFC" />
+                  <Ionicons name={PLANET_FALLBACK_ICON[planetKey] as any} size={18} color="#4A3FA8" />
                 </View>
               ) : (
                 <View style={styles.heroFallback}>
-                  <Ionicons name="sparkles" size={18} color="#F8FAFC" />
+                  <Ionicons name="sparkles" size={18} color="#4A3FA8" />
                 </View>
               )}
             </View>
@@ -320,8 +321,14 @@ export default function ReadingDetailModal({
                 <Text style={[styles.subtitle, isNarrow ? styles.subtitleNarrow : null]}>{tr('reading.modal.subtitle', 'Applied reading for the current context')}</Text>
               )}
               <View style={styles.heroMetaRow}>
-                <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-                  <Text style={styles.statusText}>{resolvedStatusLabel}</Text>
+                {/* ⚠️ CHIP CLARO, não pastilha sólida. `statusColor` vem de
+                    fora e foi escolhida para fundo ESCURO — o vermelho de
+                    "desafiador" com texto branco por cima dá ~3,3:1 em fundo
+                    claro, abaixo do mínimo legível. Aqui a cor vira o TEXTO,
+                    sobre um véu dela mesma: o mesmo significado, com contraste
+                    que sobrevive à troca de tema. */}
+                <View style={[styles.statusBadge, { backgroundColor: `${statusColor}1F` }]}>
+                  <Text style={[styles.statusText, { color: escurecerParaFundoClaro(statusColor) }]}>{resolvedStatusLabel}</Text>
                 </View>
                 {localizedTimingLabel ? <Text style={[styles.timing, isNarrow ? styles.timingNarrow : null]}>{localizedTimingLabel}</Text> : null}
                 {/* ⚠️ A RÉGUA RESPONDE "E EU ESTOU ONDE NISSO?". As datas sozinhas
@@ -348,7 +355,7 @@ export default function ReadingDetailModal({
               </View>
             </View>
             <TouchableOpacity style={styles.closeIcon} onPress={onClose}>
-              <Ionicons name="close" size={18} color="#E2E8F0" />
+              <Ionicons name="close" size={18} color="#4A4668" />
             </TouchableOpacity>
           </LinearGradient>
 
@@ -372,13 +379,13 @@ export default function ReadingDetailModal({
               <Text style={[styles.secondaryButtonText, isNarrow ? styles.secondaryButtonTextNarrow : null]}>
                 {secondaryActionLabel}
               </Text>
-              <Ionicons name="arrow-down" size={16} color="#E2E8F0" />
+              <Ionicons name="arrow-down" size={16} color="#4A3FA8" />
             </TouchableOpacity>
           ) : null}
 
           <TouchableOpacity style={styles.doneButtonOuter} onPress={onClose} activeOpacity={0.85}>
             <LinearGradient
-              colors={['#1645D4', '#0A2A8A']}
+              colors={['#5B4BC4', '#4A3FA8']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.doneButton}
@@ -395,7 +402,7 @@ export default function ReadingDetailModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(4, 10, 24, 0.78)',
+    backgroundColor: 'rgba(24, 20, 48, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 14,
@@ -407,8 +414,8 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(148, 163, 184, 0.35)',
-    backgroundColor: '#0E1A45',
+    borderColor: '#E4E0F2',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   hero: {
@@ -423,10 +430,10 @@ const styles = StyleSheet.create({
     height: 74,
     borderRadius: 37,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
+    borderColor: '#E4E0F2',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#F4F2FC',
   },
   heroImage: {
     width: 68,
@@ -439,7 +446,7 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(2,6,23,0.35)',
+    backgroundColor: '#F4F2FC',
   },
   heroBody: {
     flex: 1,
@@ -451,8 +458,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   aspectSymbol: {
-    color: '#FDE047',
-    fontSize: 15,
+    color: '#4A3FA8',
+    fontSize: 17,
     fontWeight: '800',
   },
   secondaryPlanetImage: {
@@ -460,7 +467,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: '#E4E0F2',
   },
   secondaryPlanetFallback: {
     width: 26,
@@ -468,12 +475,12 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(2,6,23,0.35)',
+    backgroundColor: '#F4F2FC',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
+    borderColor: '#E4E0F2',
   },
   title: {
-    color: '#F8FAFC',
+    color: '#221C4A',
     fontSize: 30,
     fontWeight: '800',
   },
@@ -481,7 +488,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   subtitle: {
-    color: '#94A3B8',
+    color: '#6E6A86',
     fontSize: 13,
     fontWeight: '400',
     marginTop: 2,
@@ -502,7 +509,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusText: {
-    color: '#FFFFFF',
+    // A cor vem do call site, escurecida — ver `escurecer`.
+    color: '#4A3FA8',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -518,20 +526,20 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: '#E4E0F2',
     overflow: 'hidden',
   },
   reguaFeito: {
     height: '100%',
     borderRadius: 2,
-    backgroundColor: '#A99CFF',
+    backgroundColor: '#5B4BC4',
   },
   reguaTexto: {
     fontSize: 11,
-    color: '#B9C0D4',
+    color: '#6E6A86',
   },
   timing: {
-    color: '#C7D2FE',
+    color: '#5B4BC4',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -544,12 +552,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: '#F0EDF9',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
   },
   scroll: {
-    backgroundColor: '#132457',
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: 'rgba(148, 163, 184, 0.25)',
     paddingHorizontal: 16,
@@ -566,8 +574,8 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   epigraph: {
-    color: '#FDE047',
-    fontSize: 15,
+    color: '#4A3FA8',
+    fontSize: 17,
     lineHeight: 22,
     fontStyle: 'italic',
     fontWeight: '600',
@@ -582,21 +590,21 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     borderColor: '#EAB308',
-    backgroundColor: 'rgba(234,179,8,0.14)',
+    backgroundColor: '#F3F0FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   tagHouse: {
     borderColor: '#6366F1',
-    backgroundColor: 'rgba(99,102,241,0.14)',
+    backgroundColor: '#EEF2FF',
   },
   tagText: {
-    color: '#FDE047',
+    color: '#4A3FA8',
     fontSize: 12,
     fontWeight: '700',
   },
   tagTextHouse: {
-    color: '#A5B4FC',
+    color: '#4F56C4',
   },
   sectionCard: {
     borderRadius: 10,
@@ -606,7 +614,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   tldrHeading: {
-    color: '#F8FAFC',
+    color: '#221C4A',
     fontSize: 17,
     fontWeight: '800',
     lineHeight: 26,
@@ -655,7 +663,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   sectionLabelMuted: {
-    color: '#94A3B8',
+    color: '#6E6A86',
     fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -673,17 +681,20 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   body: {
-    color: '#F8FAFC',
-    fontSize: 16,
-    lineHeight: 25,
-    marginBottom: 16,
+    // ⚠️ TEXTO DE LEITURA LONGA, e os números dizem isso: 17px com entrelinha
+    // de 27 (1,6) é o que separa "parágrafo que se lê" de "parágrafo que se
+    // olha". O piso do projeto é 14, mas piso é mínimo — aqui a tela existe
+    // para ler, e o aperto só economizaria rolagem num modal que já rola.
+    color: '#3D3A52',
+    fontSize: 17,
+    lineHeight: 27,
   },
   bodyNarrow: {
     fontSize: 14,
     lineHeight: 21,
   },
   meta: {
-    color: '#94A3B8',
+    color: '#6E6A86',
     fontSize: 13,
     lineHeight: 20,
     marginBottom: 3,
@@ -729,7 +740,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   secondaryButtonText: {
-    color: '#E2E8F0',
+    color: '#4A3FA8',
     fontSize: 14,
     fontWeight: '700',
   },
