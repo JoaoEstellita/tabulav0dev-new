@@ -42,6 +42,7 @@ import BirthDataFormContainer from "../screens/onboarding/BirthDataFormContainer
 import { useAuth } from "../hooks/useAuth"
 import { useAppLanguage } from "../hooks/useAppLanguage"
 import { registerDeviceToken } from "../services/notifications/registerDeviceToken"
+import { useConvitesPendentes } from '../hooks/useConvitesPendentes'
 
 const Tab = createBottomTabNavigator()
 const Stack = createStackNavigator()
@@ -260,6 +261,16 @@ function OnboardingStack() {
 }
 
 function MainTabs() {
+  /**
+   * ⚠️ O SELO DOS CONVITES mora no ÍCONE, não numa seção da tela. Convite
+   * parado é notificação, e notificação é onde a pessoa já procura — um cartão
+   * "5 convites esperando" no Perfil ocuparia altura permanente para dizer o
+   * que um ponto vermelho diz de graça, e some sozinho quando não há nada.
+   *
+   * Conta só o que ela PODE zerar: convite que ela mesma enviou fica pendente
+   * do outro lado, e um selo que não some com nada vira ruído permanente.
+   */
+  const { quantos: convitesPendentes } = useConvitesPendentes()
   const { t } = useAppLanguage()
 
   return (
@@ -336,7 +347,17 @@ function MainTabs() {
           </ErrorBoundary>
         )}
       </Tab.Screen>
-      <Tab.Screen name="Network" options={{ title: t("nav.match"), headerShown: false }}>
+      <Tab.Screen
+        name="Network"
+        options={{
+          title: t("nav.match"),
+          headerShown: false,
+          // `undefined` e nao 0: o React Navigation desenha o circulo
+          // vermelho com "0" dentro se receber zero.
+          tabBarBadge: convitesPendentes > 0 ? convitesPendentes : undefined,
+          tabBarBadgeStyle: { backgroundColor: "#f2544b", fontSize: 10, minWidth: 16, height: 16, lineHeight: 13 },
+        }}
+      >
         {() => (
           <ErrorBoundary>
             <SwipeableTabScreen>

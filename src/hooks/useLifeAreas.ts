@@ -33,6 +33,8 @@ export interface UseLifeAreasReturn {
   backendCurrentTransits: any | null
   backendStatusPersonal: { score?: number; level?: string } | null
   backendFresh: boolean
+  /** Quando o backend calculou o status, em ms. `null` = veio só do motor local. */
+  statusCalculadoEm: number | null
   loading: boolean
   error: string | null
   refreshData: (forceRefresh?: boolean) => Promise<void>
@@ -54,6 +56,15 @@ export function useLifeAreas(): UseLifeAreasReturn {
   const [backendCurrentTransits, setBackendCurrentTransits] = useState<any | null>(null)
   const [backendStatusPersonal, setBackendStatusPersonal] = useState<{ score?: number; level?: string } | null>(null)
   const [backendFreshState, setBackendFreshState] = useState(false)
+  /**
+   * QUANDO O STATUS FOI CALCULADO, em ms — ou null se veio só do motor local.
+   *
+   * ⚠️ O hook já lia `computedAt` para decidir frescor e não o devolvia a
+   * ninguém. Sem essa hora na tela, quem reabre o app e vê o mesmo número não
+   * tem como saber se o dado está velho ou se o dia é que não mudou — e a
+   * diferença entre as duas coisas é a confiança no app inteiro.
+   */
+  const [statusCalculadoEm, setStatusCalculadoEm] = useState<number | null>(null)
   // Falha do motor LOCAL com backend respondendo bem. Não é erro fatal (o
   // snapshot do backend cobre parte da tela), mas também não pode sumir: era
   // justamente o que deixava a grade e as interpretações vazias SEM nada no
@@ -316,6 +327,7 @@ export function useLifeAreas(): UseLifeAreasReturn {
         !!backendCalcVersion &&
         backendCalcVersion.startsWith('status-backend-')
       setBackendFreshState(backendFresh)
+      setStatusCalculadoEm(backendComputedAtMs ?? null)
 
       if (houseSystemChanged) {
         localOverrideActiveRef.current = true
@@ -596,6 +608,7 @@ export function useLifeAreas(): UseLifeAreasReturn {
     backendCurrentTransits,
     backendStatusPersonal,
     backendFresh: backendFreshState,
+    statusCalculadoEm,
     loading,
     error,
     refreshData,

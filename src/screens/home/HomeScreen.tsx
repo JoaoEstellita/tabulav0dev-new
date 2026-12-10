@@ -26,6 +26,7 @@ import { LIFE_AREA_ORDER, HOME_LIFE_AREA_ORDER, getLifeAreaLabelI18n } from '../
 import RodaDeStatus from '../../components/RodaDeStatus'
 import { useVisaoDeStatus, proximaVisao } from '../../hooks/useVisaoDeStatus'
 import BarrasDeAreas from '../../components/BarrasDeAreas'
+import { T as TIPOGRAFIA_HOME } from '../../theme/tipografia'
 import { useOrdemDaHome } from '../../hooks/useOrdemDaHome'
 import OrganizarHome from '../../components/OrganizarHome'
 import ClimaEmocional from '../../components/ClimaEmocional'
@@ -118,6 +119,7 @@ export default function HomeScreen() {
     // mapa dela não tem nada.
     engineFailed,
     falhaDetalhe,
+    statusCalculadoEm,
   } = useLifeAreas()
   const { settings } = useUserSettings()
   const [houseSystem, setHouseSystem] = useState<HouseSystem>(normalizeHouseSystem(settings?.houseSystem))
@@ -1077,6 +1079,35 @@ export default function HomeScreen() {
         <HomeCollectiveGrid />
 
         {/* Espa\u00E7amento final */}
+        {/* ⚠️ A HORA DO CÁLCULO, que faltava. O status vale 6 horas; sem dizer
+            quando foi feito, quem reabre o app e vê o mesmo número não sabe se
+            o dado está velho ou se o dia é que não mudou — e essa dúvida mina a
+            confiança em tudo o que a tela afirma.
+
+            Discreto e no FIM: é metadado, não leitura. Quem nunca se perguntou
+            isso não precisa tropeçar nele.
+
+            Só aparece com hora do backend. Com o motor local não há carimbo a
+            dar, e inventar um diria que o número veio de onde não veio. */}
+        {statusCalculadoEm ? (
+          <Pressable
+            onPress={() => refreshData(true)}
+            accessibilityRole="button"
+            accessibilityLabel={tl('Atualizar o status', 'Refresh status', 'Actualizar el estado', 'Aggiorna lo stato')}
+            style={styles.carimbo}
+            hitSlop={8}
+          >
+            <Text style={styles.carimboTexto}>
+              {tl('Calculado as', 'Calculated at', 'Calculado a las', 'Calcolato alle')}{' '}
+              {new Date(statusCalculadoEm).toLocaleTimeString(language || 'pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </Text>
+            <Ionicons name="refresh" size={11} color="#6b7694" />
+          </Pressable>
+        ) : null}
+
         <View style={styles.bottomSpacing} />
       </ScrollView>
       {/* Voltar ao topo fica ACIMA do botão da IA (que só existe aqui, na Home). */}
@@ -1469,6 +1500,23 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 12,
     lineHeight: 20,
+  },
+  // O carimbo do cálculo: metadado, e o estilo diz isso — miúdo, apagado e
+  // centrado, para quem procura achar e quem não procura não tropeçar.
+  carimbo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 10,
+  },
+  // ⚠️ 14px, o PISO do projeto — e não os 11 que eu tinha posto. A trava de
+  // legibilidade pegou: "metadado" não é licença para texto que não se lê.
+  // Quem precisa desta linha costuma ser justamente quem está com dúvida, e
+  // mandá-la apertar os olhos para tirar a dúvida é o pior momento possível.
+  carimboTexto: {
+    ...TIPOGRAFIA_HOME.corpoMenor,
+    color: '#6b7694',
   },
   bottomSpacing: {
     height: 32,
