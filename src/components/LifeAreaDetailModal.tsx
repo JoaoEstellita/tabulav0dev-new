@@ -1817,6 +1817,45 @@ export const LifeAreaDetailModal = React.memo(function LifeAreaDetailModal({
             },
           ]
         : []),
+      /**
+       * ⚠️ MOVIMENTO E ATENÇÃO DA ÁREA — o motor calcula os dois e a tela nunca
+       * mostrou nenhum. São eixos DIFERENTES, e é essa diferença que o número
+       * sozinho esconde: medindo 60 contas, uma Espiritualidade com movimento
+       * 91 e atenção 32 é "muita coisa acontecendo, pouca cobrança", enquanto
+       * um Amor com 93 e 78 é "muita coisa acontecendo E cobrando". A nota
+       * final pode até ser parecida; o que fazer com o dia, não.
+       *
+       * ⚠️ Só aparecem quando existem. Um "—" aqui ocuparia duas posições da
+       * régua de estatísticas para não dizer nada.
+       */
+      ...(Number.isFinite(Number((areaData as any)?.movementScore))
+        ? [{
+            key: 'movimento',
+            label: tl('Movimento', 'Movement', 'Movimiento', 'Movimento'),
+            value: String(Math.round(Number((areaData as any).movementScore))),
+            tone: 'neutral' as const,
+            info: tl(
+              'Quanto o céu MEXE nesta área hoje — volume e força dos trânsitos que a tocam. Alto não quer dizer bom nem ruim: quer dizer que há coisa acontecendo.',
+              'How much the sky MOVES this area today — volume and strength of the transits touching it. High is neither good nor bad: it means something is happening.',
+              'Cuanto el cielo MUEVE esta area hoy: volumen y fuerza de los transitos que la tocan. Alto no significa bueno ni malo: significa que algo esta pasando.',
+              'Quanto il cielo MUOVE quest area oggi: volume e forza dei transiti che la toccano. Alto non vuol dire buono ne cattivo: vuol dire che qualcosa sta accadendo.',
+            ),
+          }]
+        : []),
+      ...(Number.isFinite(Number((areaData as any)?.attentionScore))
+        ? [{
+            key: 'atencao',
+            label: tl('Atenção', 'Attention', 'Atención', 'Attenzione'),
+            value: String(Math.round(Number((areaData as any).attentionScore))),
+            tone: Number((areaData as any).attentionScore) >= 60 ? ('warning' as const) : ('neutral' as const),
+            info: tl(
+              'Quanto esta área COBRA de você hoje. Ela mede quase o oposto da nota — em 60 pessoas reais a correlação foi de -0,84 — e é o que separa uma nota média tranquila de uma nota média sob pressão.',
+              'How much this area DEMANDS of you today. It measures nearly the opposite of the score — across 60 real people the correlation was -0.84 — and it is what separates a calm average from an average under pressure.',
+              'Cuanto esta area te EXIGE hoy. Mide casi lo opuesto a la nota (correlacion -0,84 en 60 personas reales) y es lo que separa una nota media tranquila de una bajo presion.',
+              'Quanto quest area ti CHIEDE oggi. Misura quasi l opposto del punteggio (correlazione -0,84 su 60 persone reali) ed e cio che separa una media tranquilla da una sotto pressione.',
+            ),
+          }]
+        : []),
       {
         key: 'transits',
         label: tl('Trânsitos', 'Transits', 'Tránsitos', 'Transiti'),

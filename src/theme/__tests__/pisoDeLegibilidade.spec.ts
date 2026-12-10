@@ -37,6 +37,9 @@ const TETO: Record<string, number> = {
   'screens/home/HomeScreen.tsx': 0,
   'screens/cosmos/NatalChartWheelScreen.tsx': 0,
   'components/FraseDoDia.tsx': 0,
+  // ⚠️ Componente NOVO nasce fora desta lista, e foi assim que as barras
+  // saíram com rótulo de 11px sem nada acusar. Entrou junto com a correção.
+  'components/BarrasDeAreas.tsx': 0,
   'screens/transits/PersonalTransitsScreen.tsx': 0,
   // Os 4 que faltam sao chips e badges curtos (10-12px) num card denso de
   // dados. Subi-los ao piso aumenta a largura em ~40% e quebra linha em tela

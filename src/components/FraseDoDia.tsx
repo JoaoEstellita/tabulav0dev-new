@@ -79,6 +79,10 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
   const [fraseAberta, setFraseAberta] = useState<number | null>(null)
   // Destaques (as frases da síntese) ou a lista crua de todos os trânsitos.
   const [vendoTodos, setVendoTodos] = useState(false)
+  // Qual trânsito da lista crua está aberto (chave), ou null. É um estado
+  // SEPARADO de `fraseAberta`: nem todo trânsito da lista virou frase da
+  // síntese, então o índice de frase não serviria para achá-lo.
+  const [transitoAberto, setTransitoAberto] = useState<string | null>(null)
   const tl = (pt: string, en: string, es: string, it: string) =>
     language === 'en-US' ? en : language === 'es-ES' ? es : language === 'it-IT' ? it : pt
 
@@ -309,16 +313,47 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
      * ⚠️ Sem corpo de texto aqui: seria repetir, em lista, o que o toque na
      * frase já abre — e foi essa duplicação que tirou a lista da tela antes.
      */
+    /**
+     * ⚠️ CADA LINHA DA LISTA ABRE A SUA LEITURA, e a primeira versão não abria.
+     * Uma lista de 46 itens onde nada responde ao toque ensina que ali não há
+     * nada — e o catálogo inteiro fica atrás de uma porta que ninguém vê.
+     *
+     * A leitura é montada AQUI, junto da lista, e não no clique: `narrar` vive
+     * dentro deste memo, e expô-lo para fora exigiria duplicar a resolução de
+     * área que ele faz. O custo é um lookup de catálogo por trânsito, só quando
+     * a lista de trânsitos ou o idioma mudam.
+     */
     const todos = ordenados.map((t) => {
       const natureza = aspectNature(String(t.type))
+      const n = narrar(t)
+      const titulo = buildTransitTitle(
+        { transitPlanet: t.transitPlanet, aspectLabel: t.type, targetLabel: t.natalPlanet },
+        language as any,
+      )
+      const corpoBase = String(n?.modalBody || n?.shortText || '').trim()
+      const tempo = paragrafoDoTempo(
+        t.window ? { inicio: t.window.start, fim: t.window.end } : null,
+        idioma as any,
+      )
       return {
         chave: `${t.transitPlanet}|${t.type}|${t.natalPlanet}`,
-        aspecto: buildTransitTitle(
-          { transitPlanet: t.transitPlanet, aspectLabel: t.type, targetLabel: t.natalPlanet },
-          language as any,
-        ),
+        aspecto: titulo,
         quando: janelaEmPalavras(t.window, idioma),
         cor: natureza === 'desafiador' ? '#f2544b' : natureza === 'harmonico' ? '#4ade80' : '#8d94a8',
+        // A leitura completa daquele trânsito, pronta para o modal.
+        leitura: {
+          titulo,
+          quando: janelaEmPalavras(t.window, idioma),
+          casa: typeof t.house === 'number' && t.house > 0 ? t.house : null,
+          corpo: tempo && corpoBase ? `${corpoBase}\n\n${tempo}` : corpoBase || tempo,
+          natureza,
+          epigrafe: resolveTransitAphorism(t, language),
+          tecnico: titulo,
+          janela: t.window ? { inicio: t.window.start ?? null, fim: t.window.end ?? null } : null,
+          // ⚠️ Sempre um só: a lista crua é um trânsito por linha, ao contrário
+          // da frase da síntese, que pode citar dois.
+          varios: false,
+        },
       }
     })
 
@@ -332,7 +367,15 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
     setAberto((v) => !v)
   }
 
-  const leituraDaFrase = fraseAberta != null ? leitura.leiturasDasFrases[fraseAberta] : null
+  /**
+   * ⚠️ DUAS PORTAS PARA A MESMA LEITURA. A frase da síntese e a linha da lista
+   * crua abrem o mesmo modal, e por isso a leitura ativa é resolvida aqui, uma
+   * vez: montar dois modais daria duas versões do mesmo desenho para divergir.
+   */
+  const leituraDoTransitoCru = transitoAberto
+    ? (leitura.todos.find((t) => t.chave === transitoAberto)?.leitura ?? null)
+    : null
+  const leituraDaFrase = (fraseAberta != null ? leitura.leiturasDasFrases[fraseAberta] : null) || leituraDoTransitoCru
 
   /**
    * A cor do toque diz de que lado a frase pende, antes de lê-la.
@@ -685,11 +728,20 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
           {vendoTodos ? (
             <View style={s.listaCrua}>
               {leitura.todos.map((t) => (
-                <View key={t.chave} style={s.linhaCrua}>
+                <Pressable
+                  key={t.chave}
+                  onPress={() => setTransitoAberto(t.chave)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t.aspecto}. ${t.quando || ''}`}
+                  style={({ pressed }) => [s.linhaCrua, pressed && s.linhaCruaTocada]}
+                >
                   <View style={[s.pontoCru, { backgroundColor: t.cor }]} />
                   <Text style={s.linhaCruaNome} numberOfLines={1}>{t.aspecto}</Text>
                   {t.quando ? <Text style={s.linhaCruaQuando} numberOfLines={1}>{t.quando}</Text> : null}
-                </View>
+                  {/* ⚠️ O LIVRO, e não uma seta: o toque abre uma LEITURA, e é o
+                      ícone que o app já usa para isso na grade e nas frases. */}
+                  <Ionicons name="book-outline" size={15} color="#7f8aa3" />
+                </Pressable>
               ))}
             </View>
           ) : null}
@@ -721,8 +773,8 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
       {/* A leitura completa do trânsito que originou a frase — o texto curado
           do catálogo, que saiu da tela para caber atrás de um toque. */}
       <ReadingDetailModal
-        visible={fraseAberta != null}
-        onClose={() => setFraseAberta(null)}
+        visible={fraseAberta != null || transitoAberto != null}
+        onClose={() => { setFraseAberta(null); setTransitoAberto(null) }}
         // Sem catálogo, o título é a própria origem — "o Sol em quadratura ao
         // seu Netuno" já identifica o trânsito sem depender de texto curado.
         title={
@@ -749,6 +801,9 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
         ].filter(Boolean).join('  ·  ')}
         // O efeito da frase vira a abertura do modal: quem tocou veio dali, e
         // reencontrar a mesma frase no topo confirma que abriu o que queria.
+        // ⚠️ Vindo da LISTA CRUA não há frase de efeito para reencontrar no
+        // topo: a pessoa tocou o nome do aspecto, não uma leitura. Mandar
+        // string vazia deixa o modal abrir direto no texto, que é o certo.
         directText={fraseAberta != null ? (leitura.frases[fraseAberta]?.efeito || '') : ''}
         // Sem leitura curada o modal não fica vazio: mostra a janela, que é
         // a informação que a tela não cabia.
@@ -974,6 +1029,10 @@ const s = StyleSheet.create({
   },
   listaCrua: {
     gap: 6,
+  },
+  linhaCruaTocada: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 8,
   },
   linhaCrua: {
     flexDirection: 'row',

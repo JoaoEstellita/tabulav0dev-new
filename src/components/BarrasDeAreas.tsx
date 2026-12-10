@@ -53,16 +53,18 @@ export default function BarrasDeAreas({ eixos, aoTocarEixo }: Props) {
         const largura = temValor ? Math.max(2, Math.min(100, eixo.valor as number)) : 0
 
         const conteudo = (
-          <View style={estilos.linha}>
-            <Text style={estilos.rotulo} numberOfLines={1}>
-              {eixo.rotulo}
-            </Text>
+          <View>
+            <View style={estilos.cabeca}>
+              <Text style={estilos.rotulo} numberOfLines={1}>
+                {eixo.rotulo}
+              </Text>
+              <Text style={[estilos.valor, { color: temValor ? cor : CORES_DO_STATUS.vazio }]}>
+                {temValor ? String(Math.round(eixo.valor as number)) : '—'}
+              </Text>
+            </View>
             <View style={estilos.trilho}>
               <View style={[estilos.preenche, { width: `${largura}%`, backgroundColor: cor }]} />
             </View>
-            <Text style={[estilos.valor, { color: temValor ? cor : CORES_DO_STATUS.vazio }]}>
-              {temValor ? String(Math.round(eixo.valor as number)) : '—'}
-            </Text>
           </View>
         )
 
@@ -98,35 +100,50 @@ export default function BarrasDeAreas({ eixos, aoTocarEixo }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  // Duas colunas: oito áreas viram quatro linhas. Em uma coluna só seriam oito
-  // linhas e a vista perderia a razão de existir, que é caber.
+  // Duas colunas: oito áreas viram quatro blocos. Em uma coluna só seriam oito
+  // e a vista perderia a razão de existir, que é caber.
   grade: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 8,
-    columnGap: 12,
+    rowGap: 12,
+    columnGap: 14,
   },
-  // ⚠️ `calc` não existe aqui: a metade sai de uma fração com o columnGap
-  // descontado, senão a segunda coluna estoura a linha e cai sozinha embaixo.
+  /**
+   * ⚠️ SEM `flexGrow`, e com a conta da metade DESCONTANDO o gap.
+   *
+   * A primeira versão tinha `flexBasis: 47%` com `flexGrow: 1` e `minWidth`:
+   * os itens cresciam para preencher a linha e, com o gap somado, estouravam a
+   * largura — no aparelho o número da coluna da direita saía cortado pela
+   * borda ("6" no lugar de 60). Largura fixa em 48% sem crescer não estoura.
+   */
   celula: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minWidth: 130,
+    flexBasis: '48%',
+    maxWidth: '48%',
   },
-  linha: {
+  /**
+   * ⚠️ O NOME FICA ACIMA DA BARRA, não ao lado.
+   *
+   * Ao lado ele tinha largura fixa de 66px e "Espiritualidade" virava
+   * "Espiritualid…" — truncar o nome da área é perder justamente o que a linha
+   * identifica. Acima, ele tem a célula inteira e cabe inteiro.
+   */
+  cabeca: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     gap: 6,
+    marginBottom: 5,
   },
   rotulo: {
-    fontSize: 11,
+    // ⚠️ 14px, o piso do projeto. A primeira versão saiu com 11 e este arquivo
+    // não estava sob a trava — componente novo nasce fora da lista, e foi assim
+    // que o texto miúdo passou.
+    fontSize: 14,
     color: '#9BA3B8',
-    width: 66,
-    flexShrink: 0,
+    flex: 1,
+    minWidth: 0,
   },
   trilho: {
-    flex: 1,
-    height: 5,
+    height: 6,
     borderRadius: 3,
     backgroundColor: '#232B3D',
     overflow: 'hidden',
@@ -136,10 +153,8 @@ const estilos = StyleSheet.create({
     borderRadius: 3,
   },
   valor: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
-    width: 22,
-    textAlign: 'right',
     flexShrink: 0,
   },
 })

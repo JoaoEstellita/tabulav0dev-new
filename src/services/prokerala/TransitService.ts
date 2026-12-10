@@ -38,6 +38,15 @@ export interface LifeArea {
   name: string
   status: number  // 0-100
   movementScore?: number | null
+  /**
+   * ⚠️ O MOTOR JÁ CALCULA ISTO por área e o app nunca mostrou — o campo nem
+   * estava no tipo. `movementScore` diz quanto o céu MEXE na área;
+   * `attentionScore` diz quanto ela COBRA. São eixos diferentes: medindo 60
+   * contas, a Espiritualidade de uma pessoa tinha movimento 91 e atenção 32
+   * (muita coisa acontecendo, pouca cobrança) enquanto o Amor tinha 93 e 78
+   * (muita coisa acontecendo E cobrando). O número sozinho não separa os dois.
+   */
+  attentionScore?: number | null
   trend: 'positive' | 'negative' | 'stable'
   description: string
   criticalLevel: boolean

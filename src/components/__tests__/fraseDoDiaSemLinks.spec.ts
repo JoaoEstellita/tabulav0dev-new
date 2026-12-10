@@ -134,7 +134,16 @@ describe('o que não pode voltar', () => {
     // Destaques/Todos — um CONTROLE, fora do texto, como os outros dois. O que
     // este teste protege não é a quantidade de destinos: é que nenhum toque
     // esteja DENTRO de uma frase, que foi o padrão descartado duas vezes.
-    const destinoValido = (t: string) => /setFraseAberta|alternar|setVendoTodos/.test(t)
+    // ⚠️ QUATRO destinos. O quarto entrou com a lista "Todos", onde cada linha
+    // abre a leitura daquele trânsito — antes ela não respondia a toque
+    // nenhum, e uma lista de 46 itens inerte ensina que ali não há nada.
+    //
+    // ⚠️ ESTA LISTA ESTÁ CRESCENDO, e isso é um aviso sobre o teste: ele mede
+    // DESTINOS PERMITIDOS quando a regra real é "nenhum toque dentro de uma
+    // frase". Enquanto todos os controles ficarem fora do texto, ampliar é
+    // correto; no dia em que alguém precisar de um quinto, vale reescrever o
+    // teste para medir a regra em vez da lista.
+    const destinoValido = (t: string) => /setFraseAberta|alternar|setVendoTodos|setTransitoAberto/.test(t)
     const invasores = toques.filter((t) => !destinoValido(t))
     expect(invasores, `toque com destino inesperado:
 ${invasores.join('\n')}`).toEqual([])
