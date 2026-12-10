@@ -204,6 +204,20 @@ export default function FraseDoDia({ transitos }: Props) {
          */
         epigrafe: partes.length === 1 ? resolveTransitAphorism(primeiro, language) : null,
         /**
+         * A janela CRUA, para a régua de progresso do modal.
+         *
+         * ⚠️ `quando` acima é a janela em PALAVRAS ("até 15/01") e não serve
+         * para desenhar — a régua precisa dos instantes. São usos diferentes do
+         * mesmo dado, e derivar um do outro por parsing de texto seria inventar
+         * um caminho frágil para algo que já está aqui em forma de data.
+         */
+        janela: (primeiro as any)?.window
+          ? {
+              inicio: (primeiro as any).window.start ?? null,
+              fim: (primeiro as any).window.end ?? null,
+            }
+          : null,
+        /**
          * A origem técnica — "Plutão em conjunção ao Meio do Céu".
          *
          * Vai no subtítulo e não no título porque o título é o que a pessoa
@@ -586,6 +600,7 @@ export default function FraseDoDia({ transitos }: Props) {
         // A frase de efeito do catálogo. Ausente na maioria das chaves — o
         // modal já trata `null` como "não mostra nada".
         epigraph={leituraDaFrase?.epigrafe || null}
+        janela={leituraDaFrase?.janela || null}
         timingLabel={[
           leituraDaFrase?.quando || (fraseAberta != null ? leitura.frases[fraseAberta]?.quando : ''),
           leituraDaFrase?.casa ? `${tl('Casa', 'House', 'Casa', 'Casa')} ${leituraDaFrase.casa}` : '',

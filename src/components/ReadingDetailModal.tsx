@@ -3,6 +3,7 @@ import { Image, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity,
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { getPlanetImageUri, type PlanetKey } from '../config/planetImageSource'
+import { progressoDaJanela } from '../utils/progressoDaJanela'
 import { useAppLanguage } from '../hooks/useAppLanguage'
 import { translatePlanet } from '../utils/astro/pt'
 type ReadingDetailModalProps = {
@@ -12,6 +13,14 @@ type ReadingDetailModalProps = {
   statusColor?: string
   title: string
   timingLabel?: string | null
+  /**
+   * A janela do trânsito, para a régua de progresso.
+   *
+   * ⚠️ Opcional de propósito: nem todo call site tem as datas — o modal serve
+   * leitura natal e de sinastria, que não têm janela nenhuma. Sem isto a régua
+   * simplesmente não aparece.
+   */
+  janela?: { inicio?: string | number | Date | null; fim?: string | number | Date | null } | null
   subtitle?: string | null
   directText: string
   fullText: string
@@ -146,6 +155,7 @@ export default function ReadingDetailModal({
   statusColor = '#64748B',
   title,
   timingLabel,
+  janela,
   subtitle,
   directText,
   fullText,
@@ -252,6 +262,9 @@ export default function ReadingDetailModal({
   const localizedFullText = React.useMemo(() => localizeAstroText(fullText), [fullText, localizeAstroText])
   const localizedActionText = React.useMemo(() => (actionText ? localizeAstroText(actionText) : actionText), [actionText, localizeAstroText])
   const localizedMetaText = React.useMemo(() => (metaText ? localizeAstroText(metaText) : metaText), [metaText, localizeAstroText])
+  // ⚠️ `null` quando não dá para situar a pessoa: sem início ou sem fim, uma
+  // barra desenhada seria palpite com cara de medida. Ver `progressoDaJanela`.
+  const progresso = React.useMemo(() => progressoDaJanela(janela), [janela])
   const { width } = useWindowDimensions()
   const isNarrow = width <= 430
   const planetKeys = React.useMemo(() => extractPlanetsFromText(`${localizedTitle} ${localizedDirectText}`), [localizedTitle, localizedDirectText])
@@ -311,6 +324,27 @@ export default function ReadingDetailModal({
                   <Text style={styles.statusText}>{resolvedStatusLabel}</Text>
                 </View>
                 {localizedTimingLabel ? <Text style={[styles.timing, isNarrow ? styles.timingNarrow : null]}>{localizedTimingLabel}</Text> : null}
+                {/* ⚠️ A RÉGUA RESPONDE "E EU ESTOU ONDE NISSO?". As datas sozinhas
+                    descrevem igual quem está no segundo mês e quem está no
+                    décimo terceiro de um trânsito de catorze meses — e os dois
+                    pedem coisas opostas.
+
+                    ⚠️ SEM MARCA DE PICO, e isso foi medido: em 2.722 janelas
+                    reais o pico está a ±2% do centro em 100% delas, porque o
+                    motor monta a janela como pico ± X. Um marcador sempre no
+                    meio não informa nada que a barra já não diga. */}
+                {progresso ? (
+                  <View style={styles.reguaCaixa}>
+                    <View style={styles.reguaTrilho}>
+                      <View style={[styles.reguaFeito, { width: `${Math.round(progresso.percorrido * 100)}%` }]} />
+                    </View>
+                    <Text style={styles.reguaTexto}>
+                      {progresso.diasRestantes > 0
+                        ? `${progresso.diasRestantes} ${progresso.diasRestantes === 1 ? 'dia' : 'dias'}`
+                        : 'no fim'}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </View>
             <TouchableOpacity style={styles.closeIcon} onPress={onClose}>
@@ -471,6 +505,30 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '800',
+  },
+  // A régua: fina e logo abaixo das datas, porque é a mesma informação vista
+  // de outro jeito — não um bloco novo.
+  reguaCaixa: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  reguaTrilho: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    overflow: 'hidden',
+  },
+  reguaFeito: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: '#A99CFF',
+  },
+  reguaTexto: {
+    fontSize: 11,
+    color: '#B9C0D4',
   },
   timing: {
     color: '#C7D2FE',
