@@ -931,7 +931,11 @@ const s = StyleSheet.create({
   rotulo: { fontSize: 12, color: TINTA_ROTULO, fontWeight: '600', marginTop: 5, textAlign: 'center' },
   // No compacto o anel encolhe mas o rótulo NÃO: abaixo de 12px o nome deixa
   // de ser legível, e é o nome que diz o que o número significa.
-  rotuloCompacto: { fontSize: 12, color: TINTA_ROTULO, fontWeight: '600', marginTop: 3, textAlign: 'center' },
+  // ⚠️ 14px, o piso — e não os 12 que estavam aqui. Enquanto o modo compacto
+  // não era usado em lugar nenhum, esses 12px eram código morto tolerado;
+  // ligá-lo na Home os tornou reais, num rótulo que é para ler. Custa ~4px de
+  // altura contra os 44 que o modo economiza.
+  rotuloCompacto: { fontSize: 14, color: TINTA_ROTULO, fontWeight: '600', marginTop: 3, textAlign: 'center' },
   // ⚠️ Era #5c6477 — mais escuro ainda que o rótulo, e é a linha que diz que
   // estes números são leitura do céu e não medida da pessoa. A ressalva que
   // ninguém consegue ler não cumpre o papel de ressalva.

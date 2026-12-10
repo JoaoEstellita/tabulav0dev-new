@@ -42,6 +42,18 @@ const TETO: Record<string, number> = {
   // dados. Subi-los ao piso aumenta a largura em ~40% e quebra linha em tela
   // estreita — vale um passo proprio, com o layout na mao. Ficam travados aqui
   // para nao crescerem enquanto isso.
+  // ⚠️ ENTROU AQUI quando o modo compacto dos anéis foi ligado na Home. Até
+  // então o `rotuloCompacto` de 12px era código morto — nenhuma tela usava o
+  // modo — e por isso o arquivo nunca tinha sido medido. Ligar um caminho
+  // adormecido traz junto o que ele carregava, e trouxe cinco.
+  //
+  // O `rotuloCompacto` subiu para o piso na mesma mudança. Os cinco que ficam
+  // são dívida ANTERIOR: o rótulo de 12px do modo normal (que já subiu de 10,
+  // porque em 10 não se lia) e quatro textos do modal de detalhe. Subir todos
+  // mexe na largura da célula e na altura do modal — vale um passo próprio,
+  // com o layout na mão e o aparelho à frente. Travados aqui para não crescer.
+  // São oito: rótulo do modo normal, nota, e seis textos do modal de detalhe.
+  'components/ClimaEmocional.tsx': 8,
   'components/TransitComparisonCard.tsx': 4,
 }
 

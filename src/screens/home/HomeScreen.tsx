@@ -885,6 +885,17 @@ export default function HomeScreen() {
                 ?? (transitData?.currentTransits as any)?.emocoesNatais?.valores
                 ?? null) as any}
               idioma={language}
+              /**
+               * ⚠️ COMPACTO NA HOME. O anel cai de 66px para 46 e o bloco de
+               * ~184px para ~140 — 44px a menos na primeira dobra.
+               *
+               * ⚠️ E NÃO DÁ PARA ECONOMIZAR MAIS SEM QUEBRAR COISA: pôr os oito
+               * numa linha só desfaria o pareamento de opostos por coluna, e a
+               * 6 colunas o anel vai a 36px, onde o número dentro dele deixa de
+               * ser legível. Os 44px são o que havia para dar aqui — o grosso
+               * da altura já veio da roda virar barras (~300px).
+               */
+              compacto
             />
           </AnimatedMount>
               </>
