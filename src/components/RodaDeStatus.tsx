@@ -13,6 +13,7 @@ import {
   fracaoDoValor,
   paraPoints,
   corDoValor,
+  CORES_DO_STATUS,
   melhorGiro,
   type EixoDaRoda,
 } from '../utils/geometriaDaRoda'
@@ -61,12 +62,8 @@ type Props = {
 //
 // O validador de paleta mediu verde↔âmbar em ΔE 8.9 sob protanopia: passa no
 // piso, mas por pouco. Daí o número em cada eixo — cor nunca anda sozinha.
-const CORES = {
-  critico: '#EF4444',
-  moderado: '#F59E0B',
-  bom: '#10B981',
-  vazio: '#4B5563',
-} as const
+// A paleta mora em `geometriaDaRoda` — ver CORES_DO_STATUS.
+const CORES = CORES_DO_STATUS
 
 const TRILHO = '#232B3D'
 const TINTA = '#8892a4'

@@ -258,6 +258,48 @@ export function rotuloDoEixo(
  * sob protanopia — passa no piso, mas por pouco. Por isso o componente escreve
  * o número em cada vértice.
  */
+/**
+ * A ORDEM DAS BARRAS — por valor, ao contrário da roda.
+ *
+ * ⚠️ Na roda a ordem dos eixos é FIXA de propósito: ordenar mudaria a silhueta
+ * todo dia e a figura de hoje não se compararia com a de ontem. Nas barras não
+ * há silhueta, e o que a lista entrega é o ranking — ler "o que está pior"
+ * exige que o pior esteja num lugar previsível.
+ *
+ * ⚠️ `valor` null significa SEM DADO, não zero, e vai para o FIM. Uma área sem
+ * leitura no topo da lista das piores diria que a vida da pessoa está em crise
+ * quando só falta o número — armadilha que este projeto já pagou.
+ *
+ * ⚠️ Devolve um array NOVO: a roda lê o mesmo `eixosDaRoda` e depende da ordem
+ * original.
+ */
+export function ordenarPorValor(eixos: EixoDaRoda[]): EixoDaRoda[] {
+  return [...eixos].sort((a, b) => {
+    const va = typeof a.valor === 'number' ? a.valor : -1
+    const vb = typeof b.valor === 'number' ? b.valor : -1
+    return vb - va
+  })
+}
+
+/**
+ * A PALETA DO STATUS — uma só, para toda vista que pinta as oito áreas.
+ *
+ * ⚠️ Morava privada dentro de `RodaDeStatus`. Quando a vista de BARRAS nasceu
+ * e precisou das mesmas cores, copiar seria criar a segunda definição do verde
+ * — e duas cópias de uma tabela é como a roda e o cartão passam a dizer coisas
+ * diferentes sobre o mesmo número, sem erro em lugar nenhum.
+ *
+ * O validador de paleta mediu verde↔âmbar em ΔE 8.9 sob protanopia: passa no
+ * piso, mas por pouco. Daí o número aparecer escrito em toda vista — cor nunca
+ * anda sozinha aqui.
+ */
+export const CORES_DO_STATUS = {
+  critico: '#EF4444',
+  moderado: '#F59E0B',
+  bom: '#10B981',
+  vazio: '#4B5563',
+} as const
+
 export function corDoValor(
   valor: number | null | undefined | '',
   limiares: { criticalBelow: number; positiveAbove: number },

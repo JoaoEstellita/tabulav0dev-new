@@ -24,7 +24,8 @@ import LifeAreaCard from '../../components/LifeAreaCard'
 import { STATUS_THRESHOLDS } from '../../constants/statusThresholds'
 import { LIFE_AREA_ORDER, HOME_LIFE_AREA_ORDER, getLifeAreaLabelI18n } from '../../constants/lifeAreas'
 import RodaDeStatus from '../../components/RodaDeStatus'
-import { useVisaoDeStatus } from '../../hooks/useVisaoDeStatus'
+import { useVisaoDeStatus, proximaVisao } from '../../hooks/useVisaoDeStatus'
+import BarrasDeAreas from '../../components/BarrasDeAreas'
 import { useOrdemDaHome } from '../../hooks/useOrdemDaHome'
 import OrganizarHome from '../../components/OrganizarHome'
 import ClimaEmocional from '../../components/ClimaEmocional'
@@ -246,6 +247,35 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions()
   const { visao: visaoDeStatus, alternar: alternarVisao } = useVisaoDeStatus()
   const { ordem: ordemDaHome, mover: moverBloco, restaurar: restaurarOrdem } = useOrdemDaHome()
+
+  /**
+   * ⚠️ O BOTÃO ANUNCIA O DESTINO, não o estado atual. A primeira versão eram
+   * dois ícones cinza e ninguém descobriria que há outra visão ali; desde então
+   * ele leva a palavra de para onde vai. Com TRÊS vistas isso passa a depender
+   * do ciclo, então o rótulo sai de `proximaVisao` e não de um ternário — assim
+   * acrescentar uma quarta vista um dia não exige mexer aqui.
+   */
+  const proximaVistaDoStatus = React.useMemo(() => {
+    const destino = proximaVisao('home', visaoDeStatus)
+    const porVista = {
+      barras: {
+        rotulo: tl('Barras', 'Bars', 'Barras', 'Barre'),
+        icone: 'stats-chart-outline' as const,
+        rotuloFalado: tl('Ver em barras', 'See as bars', 'Ver en barras', 'Vedi a barre'),
+      },
+      roda: {
+        rotulo: tl('Roda', 'Wheel', 'Rueda', 'Ruota'),
+        icone: 'pie-chart-outline' as const,
+        rotuloFalado: tl('Ver na roda', 'See as wheel', 'Ver en rueda', 'Vedi a ruota'),
+      },
+      fichas: {
+        rotulo: tl('Fichas', 'Cards', 'Fichas', 'Schede'),
+        icone: 'grid-outline' as const,
+        rotuloFalado: tl('Ver em fichas', 'See as cards', 'Ver en fichas', 'Vedi a schede'),
+      },
+    }
+    return porVista[destino]
+  }, [visaoDeStatus, language])
   const [organizandoHome, setOrganizandoHome] = React.useState(false)
   const showDesktopScrollbar = Platform.OS === 'web' && width >= 1024
   const uiText = React.useCallback((text: string) => decodeUnicodeEscapes(text), [])
@@ -750,28 +780,15 @@ export default function HomeScreen() {
             <Pressable
               onPress={alternarVisao}
               accessibilityRole="button"
-              accessibilityState={{ selected: visaoDeStatus === 'fichas' }}
-              accessibilityLabel={
-                visaoDeStatus === 'roda'
-                  ? tl('Ver em fichas', 'See as cards', 'Ver en fichas', 'Vedi a schede')
-                  : tl('Ver na roda', 'See as wheel', 'Ver en rueda', 'Vedi a ruota')
-              }
+              accessibilityLabel={proximaVistaDoStatus.rotuloFalado}
               hitSlop={10}
               style={({ pressed }) => [
                 styles.statusSeta,
                 pressed && { backgroundColor: 'rgba(155,180,232,0.18)', borderColor: '#9BB4E8' },
               ]}
             >
-              <Ionicons
-                name={visaoDeStatus === 'roda' ? 'grid-outline' : 'pie-chart-outline'}
-                size={14}
-                color="#C7D2E8"
-              />
-              <Text style={styles.statusSetaTexto}>
-                {visaoDeStatus === 'roda'
-                  ? tl('Fichas', 'Cards', 'Fichas', 'Schede')
-                  : tl('Roda', 'Wheel', 'Rueda', 'Ruota')}
-              </Text>
+              <Ionicons name={proximaVistaDoStatus.icone} size={14} color="#C7D2E8" />
+              <Text style={styles.statusSetaTexto}>{proximaVistaDoStatus.rotulo}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -895,7 +912,17 @@ export default function HomeScreen() {
                     restava era um vão de 10px de margem acima da roda, que
                     empurrava o conteúdo para baixo sem dizer nada. */}
 
-                {visaoDeStatus === 'roda' ? (
+                {/* ⚠️ TRÊS VISTAS DO MESMO DADO, e as três saem de `eixosDaRoda`
+                    ou de `memoizedAreas` — nenhuma faz conta própria. Duas vistas
+                    que calculam o mesmo número por conta própria é como elas
+                    passam a discordar sem erro em lugar nenhum.
+
+                    Barras é o padrão de quem nunca escolheu: entrega os oito em
+                    quatro linhas de 20px, contra os ~390px da roda. Quem já
+                    trocou alguma vez tem a escolha gravada e não é surpreendido. */}
+                {visaoDeStatus === 'barras' ? (
+                  <BarrasDeAreas eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
+                ) : visaoDeStatus === 'roda' ? (
                   <RodaDeStatus eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
                 ) : lifeAreasForDisplay ? (
                   <View style={styles.lifeAreasGrid}>

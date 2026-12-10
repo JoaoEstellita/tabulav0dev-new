@@ -750,7 +750,24 @@ function DetalheDaEmocao({
 
               Some quando nao ha referencia: sem base, qualquer comparacao
               seria inventada. */}
-          {comparacao ? <Text style={s.comparacao}>{comparacao}</Text> : null}
+          {/* ⚠️ O TRAÇO PRECISA SE EXPLICAR. Ele já era a escolha certa — um 0
+              afirmaria "você não tem nada disso hoje", que é diferente de "o céu
+              não mexeu nisso" — mas quem abre pela primeira vez não tem como
+              saber a diferença, e um traço mudo vira defeito aparente. Acontece
+              em ao menos um quarto dos dias na Calma e na Sensibilidade, então
+              não é caso de borda: é a leitura de muita gente. */}
+          {emocao.semMaterial ? (
+            <Text style={s.comparacao}>
+              {[
+                'Nenhum trânsito de hoje mexe neste anel — por isso o traço, e não um zero.',
+                'No transit today touches this ring — hence the dash, not a zero.',
+                'Ningun transito de hoy toca este anillo: por eso el guion, y no un cero.',
+                'Nessun transito di oggi tocca questo anello: per questo il trattino, non uno zero.',
+              ][i]}
+            </Text>
+          ) : comparacao ? (
+            <Text style={s.comparacao}>{comparacao}</Text>
+          ) : null}
 
           <ScrollView style={{ maxHeight: 380 }}>
             <Text style={s.definicao}>{verbete.definicao[i]}</Text>

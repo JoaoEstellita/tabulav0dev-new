@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 /**
- * RODA ou FICHAS: como o status das oito áreas aparece na Home.
+ * BARRAS, RODA ou FICHAS: como o status das oito áreas aparece na tela.
  *
  * As duas visões mostram exatamente os mesmos oito números e viviam em lugares
  * diferentes da mesma tela — a roda em cima, as fichas bem abaixo. Era a mesma
@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
  * conta — não justifica uma escrita no Firestore a cada toque.
  */
 
-export type VisaoDeStatus = 'roda' | 'fichas'
+export type VisaoDeStatus = 'barras' | 'roda' | 'fichas'
 
 /**
  * ⚠️ A PREFERÊNCIA É POR ESCOPO, e os padrões são DIFERENTES de propósito.
@@ -44,9 +44,55 @@ const CHAVE: Record<EscopoDaVisao, string> = {
   grupo: '@tabula_estelar:visao_status_grupo',
 }
 
+/**
+ * ⚠️ QUAIS VISTAS CADA ESCOPO OFERECE — e não são as mesmas.
+ *
+ * As BARRAS entram só na Home. Elas entregam os oito números em quatro linhas
+ * de 20px, usando a largura que a roda desperdiça em volta do octógono; é a
+ * vista mais densa das três e por isso virou o padrão daqui.
+ *
+ * No grupo elas ficariam de fora pelo mesmo motivo que as fichas ficam em
+ * segundo lugar lá: são VÁRIAS pessoas na mesma tela, e oito barras por membro
+ * viram a parede de números que a roda existe para evitar.
+ */
+export const VISTAS_POR_ESCOPO: Record<EscopoDaVisao, readonly VisaoDeStatus[]> = {
+  home: ['barras', 'roda', 'fichas'],
+  grupo: ['roda', 'fichas'],
+}
+
+/**
+ * ⚠️ O PADRÃO DA HOME MUDOU de `fichas` para `barras`, e só vale para quem
+ * NUNCA escolheu — quem já trocou alguma vez tem a escolha gravada e não é
+ * surpreendido por esta linha.
+ *
+ * O motivo de `fichas` continuar válido segue o mesmo (a ficha diz nome, nota e
+ * contagem sem pedir que ninguém aprenda a ler uma figura), mas as barras dizem
+ * tudo isso em um quarto da altura — e altura, na primeira dobra, é o recurso
+ * mais escasso da tela.
+ */
 const PADRAO: Record<EscopoDaVisao, VisaoDeStatus> = {
-  home: 'fichas',
+  home: 'barras',
   grupo: 'roda',
+}
+
+/** A vista é oferecida neste escopo? Barras no grupo, por exemplo, não é. */
+export function ehVisaoValida(escopo: EscopoDaVisao, valor: unknown): valor is VisaoDeStatus {
+  return VISTAS_POR_ESCOPO[escopo].includes(valor as VisaoDeStatus)
+}
+
+/**
+ * A próxima vista do ciclo. Um botão só, girando entre as opções do escopo —
+ * e não um seletor de três posições, que custaria o dobro da largura numa
+ * barra de controles onde já moram dois botões.
+ *
+ * ⚠️ Vista desconhecida (chave antiga, escopo que perdeu uma opção) volta para
+ * a primeira do escopo em vez de travar o botão.
+ */
+export function proximaVisao(escopo: EscopoDaVisao, atual: VisaoDeStatus): VisaoDeStatus {
+  const vistas = VISTAS_POR_ESCOPO[escopo]
+  const i = vistas.indexOf(atual)
+  if (i < 0) return vistas[0]
+  return vistas[(i + 1) % vistas.length]
 }
 
 // Estado compartilhado em memória POR ESCOPO, igual ao de `useGradeRetraida`:
@@ -74,9 +120,10 @@ export function useVisaoDeStatus(escopo: EscopoDaVisao = 'home') {
       AsyncStorage.getItem(CHAVE[escopo])
         .then((v) => {
           carregado[escopo] = true
-          // ⚠️ Só aceita os dois valores conhecidos. Uma chave corrompida ou de
-          // uma versão futura não pode deixar a tela sem nenhuma das visões.
-          if (v === 'roda' || v === 'fichas') publicar(escopo, v)
+          // ⚠️ Só aceita vista que ESTE escopo oferece. Uma chave corrompida, de
+          // uma versão futura, ou gravada quando o escopo tinha outra opção não
+          // pode deixar a tela sem nenhuma das visões.
+          if (ehVisaoValida(escopo, v)) publicar(escopo, v)
         })
         .catch(() => { carregado[escopo] = true })
     }
@@ -84,10 +131,10 @@ export function useVisaoDeStatus(escopo: EscopoDaVisao = 'home') {
   }, [escopo])
 
   const alternar = useCallback(() => {
-    const nova: VisaoDeStatus = visaoAtual[escopo] === 'roda' ? 'fichas' : 'roda'
+    const nova = proximaVisao(escopo, visaoAtual[escopo])
     publicar(escopo, nova)
     AsyncStorage.setItem(CHAVE[escopo], nova).catch(() => {})
   }, [escopo])
 
-  return { visao, alternar }
+  return { visao, alternar, vistas: VISTAS_POR_ESCOPO[escopo] }
 }
