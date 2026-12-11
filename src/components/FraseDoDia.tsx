@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { aspectSymbol, polaridadeDoAspecto } from '../astro/aspectSymbols'
+import { aspectSymbol, polaridadeDoAspecto, PLANET_SYM, PONTO_SYM } from '../astro/aspectSymbols'
 import { translatePlanet } from '../utils/astro/pt'
 import { useAppLanguage } from '../hooks/useAppLanguage'
 import { buildUnifiedTransitNarrative } from '../utils/astroInterpretation'
@@ -10,10 +10,12 @@ import { aspectNature } from '../utils/astro/pt'
 import { buildTransitTitle } from '../utils/transitPresentation'
 import TextoComGlossario from './TextoComGlossario'
 import { sintetizarODia } from '../utils/sinteseDoDia'
-import { janelaEmPalavras, type IdiomaLeitura } from '../utils/leituraDoDia'
+import { janelaEmPalavras, primeiraFrase, type IdiomaLeitura } from '../utils/leituraDoDia'
 import ReadingDetailModal from './ReadingDetailModal'
 import { resolveTransitAphorism } from '../utils/transitAphorism'
 import { paragrafoDoTempo } from '../utils/paragrafoDoTempo'
+import { progressoDaJanela } from '../utils/progressoDaJanela'
+import CartaoDeTransito from './CartaoDeTransito'
 
 /**
  * A leitura do dia: um aviso curto, e o resto a um toque.
@@ -72,6 +74,26 @@ const MAX_DETALHES = 4
 
 const forca = (t: TransitoRico) => (typeof t.strength === 'number' ? t.strength : 0)
 
+/**
+ * A etiqueta do cartão: exato, em curso, ou últimos dias.
+ *
+ * ⚠️ Sai da JANELA e não do campo `phase` do motor. O que o cartão anuncia é
+ * onde a pessoa está dentro da passagem, e quem sabe isso é
+ * `progressoDaJanela` — o `phase` do backend diz outra coisa ("applying",
+ * "active") e misturá-los daria duas etiquetas para o mesmo estado.
+ *
+ * ⚠️ Sem janela, "em curso" é o único honesto: dizer "exato" ou "últimos dias"
+ * sem datas seria afirmar o que não se sabe.
+ */
+function faseDoCartao(janela: TransitoRico['window']): 'pico' | 'curso' | 'fim' {
+  const p = progressoDaJanela(janela ? { inicio: janela.start, fim: janela.end } : null)
+  if (!p) return 'curso'
+  if (p.fase === 'pico') return 'pico'
+  // Os últimos 15% da janela, ou uma semana — o que vier primeiro.
+  if (p.percorrido >= 0.85 || p.diasRestantes <= 7) return 'fim'
+  return 'curso'
+}
+
 export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
   const { language } = useAppLanguage()
   const [aberto, setAberto] = useState(false)
@@ -83,6 +105,15 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
   // SEPARADO de `fraseAberta`: nem todo trânsito da lista virou frase da
   // síntese, então o índice de frase não serviria para achá-lo.
   const [transitoAberto, setTransitoAberto] = useState<string | null>(null)
+  /**
+   * O FORMATO da lista: leitura (cartão claro com prévia), cartão (claro, só
+   * título) ou lista (linha escura e densa).
+   *
+   * ⚠️ É outro eixo do `vendoTodos`: um escolhe QUANTOS trânsitos, este
+   * escolhe COMO. Juntar os dois num seletor só daria seis combinações numa
+   * barra de controle que tem espaço para duas.
+   */
+  const [formato, setFormato] = useState<'leitura' | 'cartao' | 'lista'>('leitura')
   const tl = (pt: string, en: string, es: string, it: string) =>
     language === 'en-US' ? en : language === 'es-ES' ? es : language === 'it-IT' ? it : pt
 
@@ -353,6 +384,30 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
           // ⚠️ Sempre um só: a lista crua é um trânsito por linha, ao contrário
           // da frase da síntese, que pode citar dois.
           varios: false,
+        },
+        /**
+         * O MESMO TRÂNSITO, pronto para o cartão de leitura.
+         *
+         * ⚠️ A PRÉVIA É A PRIMEIRA FRASE do texto curado, e não um resumo novo:
+         * escrever um segundo texto curto para 948 pares seria criar um
+         * catálogo paralelo para divergir do primeiro. `primeiraFrase` já
+         * existia e era usada no resumo.
+         *
+         * ⚠️ A FASE sai da JANELA, não do campo `phase` do motor: o que o
+         * cartão anuncia é "exato / em curso / últimos dias", que é uma leitura
+         * de onde a pessoa está, e é `progressoDaJanela` quem sabe isso.
+         */
+        cartao: {
+          chave: `${t.transitPlanet}|${t.type}|${t.natalPlanet}`,
+          titulo,
+          previa: primeiraFrase(corpoBase),
+          tecnico: titulo,
+          quando: janelaEmPalavras(t.window, idioma),
+          planeta: (PLANET_SYM[String(t.transitPlanet)] ? (t.transitPlanet as any) : null),
+          alvo: PONTO_SYM[String(t.natalPlanet)]
+            || (typeof t.house === 'number' && t.house > 0 ? String(t.house) : null),
+          fase: faseDoCartao(t.window),
+          tenso: natureza === 'desafiador',
         },
       }
     })
@@ -725,7 +780,48 @@ export default function FraseDoDia({ transitos, nivelDoDia }: Props) {
             </View>
           ) : null}
 
+          {/* ⚠️ O SEGUNDO ALTERNADOR: o de cima escolhe QUANTOS trânsitos, este
+              escolhe COMO eles aparecem. São eixos independentes — juntá-los num
+              seletor só daria nove combinações numa barra com espaço para duas.
+
+              ⚠️ Só aparece na lista, não nos destaques: as frases da síntese
+              têm forma própria (efeito + origem), e aplicar "cartão" ou "lista"
+              a elas mudaria o que elas são, não como se mostram. */}
           {vendoTodos ? (
+            <View style={s.formatoBarra}>
+              {([
+                ['leitura', tl('Leitura', 'Reading', 'Lectura', 'Lettura')],
+                ['cartao', tl('Cartão', 'Card', 'Tarjeta', 'Scheda')],
+                ['lista', tl('Lista', 'List', 'Lista', 'Elenco')],
+              ] as const).map(([chave, rotulo]) => (
+                <Pressable
+                  key={chave}
+                  onPress={() => setFormato(chave)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: formato === chave }}
+                  style={[s.formatoBtn, formato === chave && s.formatoBtnAtivo]}
+                  hitSlop={6}
+                >
+                  <Text style={[s.formatoTexto, formato === chave && s.formatoTextoAtivo]}>{rotulo}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+
+          {vendoTodos && formato !== 'lista' ? (
+            <View style={s.cartoes}>
+              {leitura.todos.map((t) => (
+                <CartaoDeTransito
+                  key={t.chave}
+                  dados={t.cartao}
+                  aoTocar={setTransitoAberto}
+                  curto={formato === 'cartao'}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          {vendoTodos && formato === 'lista' ? (
             <View style={s.listaCrua}>
               {leitura.todos.map((t) => (
                 <Pressable
@@ -1026,6 +1122,36 @@ const s = StyleSheet.create({
   },
   alternadorTextoAtivo: {
     color: '#e6e9f2',
+  },
+  // O seletor de formato: mesmo gesto do alternador acima, um degrau abaixo na
+  // hierarquia — ele controla a forma, não o conteúdo.
+  formatoBarra: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    gap: 2,
+    padding: 2,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    marginBottom: 10,
+  },
+  formatoBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  formatoBtnAtivo: {
+    backgroundColor: 'rgba(255,255,255,0.09)',
+  },
+  formatoTexto: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#8d94a8',
+  },
+  formatoTextoAtivo: {
+    color: '#e6e9f2',
+  },
+  cartoes: {
+    gap: 8,
   },
   listaCrua: {
     gap: 6,

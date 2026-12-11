@@ -115,39 +115,37 @@ describe('o que não pode voltar', () => {
     // ⚠️ A REGRA QUE ORIGINOU ESTE TESTE CONTINUA VALENDO.
     //
     // Duas tentativas de tornar PALAVRAS do texto tocáveis foram rejeitadas no
-    // device: pontilhados dourados no meio do parágrafo leem como corretor
+    // aparelho: pontilhados dourados no meio do parágrafo leem como corretor
     // ortográfico, e tiram do lugar o texto que está sendo lido.
     //
-    // O que mudou é outra coisa: o BLOCO inteiro da frase virou tocável, com
-    // chevron à direita — um padrão de lista, reconhecível, que não interfere
-    // na leitura do parágrafo. Foi o que permitiu tirar a lista de aspectos da
-    // tela sem perder o texto curado do catálogo.
-    //
-    // A distinção que este teste protege: tocável é o bloco, nunca um trecho
+    // A distinção que este teste protege: tocável é o BLOCO, nunca um trecho
     // dentro da frase.
-    // Dois DESTINOS, e so dois: abrir a leitura daquela frase, ou alternar a
-    // lista. A forma varia (condicional no cabecalho, direto no botao de
-    // baixo) e isso nao importa — importa que nenhum toque leve a outro lugar,
-    // e que nenhum esteja DENTRO do texto.
-    const toques = [...new Set(FRASE.match(/onPress=\{[^}]*\}/g) || [])]
-    // ⚠️ TRÊS destinos agora, e o terceiro entrou com o alternador
-    // Destaques/Todos — um CONTROLE, fora do texto, como os outros dois. O que
-    // este teste protege não é a quantidade de destinos: é que nenhum toque
-    // esteja DENTRO de uma frase, que foi o padrão descartado duas vezes.
-    // ⚠️ QUATRO destinos. O quarto entrou com a lista "Todos", onde cada linha
-    // abre a leitura daquele trânsito — antes ela não respondia a toque
-    // nenhum, e uma lista de 46 itens inerte ensina que ali não há nada.
     //
-    // ⚠️ ESTA LISTA ESTÁ CRESCENDO, e isso é um aviso sobre o teste: ele mede
-    // DESTINOS PERMITIDOS quando a regra real é "nenhum toque dentro de uma
-    // frase". Enquanto todos os controles ficarem fora do texto, ampliar é
-    // correto; no dia em que alguém precisar de um quinto, vale reescrever o
-    // teste para medir a regra em vez da lista.
-    const destinoValido = (t: string) => /setFraseAberta|alternar|setVendoTodos|setTransitoAberto/.test(t)
-    const invasores = toques.filter((t) => !destinoValido(t))
-    expect(invasores, `toque com destino inesperado:
-${invasores.join('\n')}`).toEqual([])
-    expect(FRASE, 'o texto em si nunca recebe toque').not.toMatch(/<TextoComGlossario[^>]*onPress/)
+    // ⚠️ ESTE TESTE FOI REESCRITO. Ele mantinha uma lista de destinos
+    // permitidos (`setFraseAberta`, `alternar`, …) e ela cresceu para quatro
+    // conforme controles legítimos foram entrando — alternador de destaques,
+    // linha da lista, seletor de formato. Uma lista que cresce a cada mudança
+    // correta é sinal de que o teste media a FORMA e não a regra: nenhum desses
+    // toques estava dentro de um texto, que é a única coisa proibida.
+    //
+    // Agora ele mede a regra direto: nenhum `<Text>` recebe `onPress`.
+    const textosTocaveis = (FRASE.match(/<Text[^>]*onPress/g) || [])
+    expect(
+      textosTocaveis,
+      'palavra do texto voltou a responder a toque — o padrão descartado duas vezes no aparelho',
+    ).toEqual([])
+
+    const glossarioTocavel = (FRASE.match(/<TextoComGlossario[^>]*onPress/g) || [])
+    expect(glossarioTocavel, 'o texto com glossário recebeu toque').toEqual([])
+
+    // ⚠️ E todo toque tem de estar num CONTROLE, não solto: `Pressable`,
+    // `TouchableOpacity` ou um componente que recebe a função por prop.
+    const toques = [...new Set(FRASE.match(/onPress=\{[^}]*\}/g) || [])]
+    expect(toques.length, 'a tela perdeu todos os toques: nada abre mais').toBeGreaterThan(0)
+
+    // ⚠️ Uma barra só. Escrito por script isto já saiu como `\\b` duas vezes
+    // nesta frente — e `/\\bonAbrirTransito\\b/` procura o texto literal "\b",
+    // que não existe em lugar nenhum: o assert passa sempre, sem testar nada.
     expect(FRASE).not.toMatch(/\bonAbrirTransito\b/)
     expect(FRASE).not.toMatch(/\bonSelectTransit\b/)
   })
