@@ -146,6 +146,18 @@ type Props = {
    * queixa que trouxe a fonte para 12 em primeiro lugar.
    */
   compacto?: boolean
+  /**
+   * Desenha os oito como BARRAS em vez de anéis.
+   *
+   * ⚠️ Existe porque o painel do topo tem UM alternador só para os dois lados:
+   * quando as áreas vão para barras ou fichas, o emocional acompanha. Oito
+   * fichas numa coluna de ~130px dariam células de 60px, onde o nome não cabe
+   * e sobra o número sozinho — a barra resolve com uma linha por emoção.
+   *
+   * ⚠️ Mesmo dado, mesma cor, mesmo "sem sinal": é outra forma do mesmo
+   * cálculo, não um segundo caminho.
+   */
+  comoBarras?: boolean
 }
 
 /**
@@ -218,7 +230,7 @@ const TINTA_ROTULO = '#C7D2E8'
 const TINTA_MARCA = '#E6ECF8'
 const TRILHO = '#232B3D'
 
-export default function ClimaEmocional({ transitos, transitosDoBackend, valoresGravados, referencia, historico, natal, modo = 'dia', aspectosNatais, idioma, compacto }: Props) {
+export default function ClimaEmocional({ transitos, transitosDoBackend, valoresGravados, referencia, historico, natal, modo = 'dia', aspectosNatais, idioma, compacto, comoBarras }: Props) {
   const ehNatal = modo === 'natal'
   // ⚠️ ORDEM DAS REFERENCIAS, da melhor para a pior:
   //   1. a passada de fora (quem chama manda)
@@ -423,6 +435,41 @@ export default function ClimaEmocional({ transitos, transitosDoBackend, valoresG
           baixo. Era ela que enquadrava os números como leitura do CÉU e não
           medida da pessoa, e sem nenhum enquadramento oito números de dois
           dígitos ao lado de "Ansiedade" e "Estresse" leem como diagnóstico. */}
+      {/* ⚠️ A MESMA LISTA EM BARRAS, quando o alternador do topo não está na
+          vista de roda. Mesmo `emocoesExibidas`, mesma cor, mesmo "sem sinal" —
+          é outra forma do mesmo cálculo, e não um segundo caminho que poderia
+          divergir. */}
+      {comoBarras ? (
+        <View style={s.barras}>
+          {emocoesExibidas.map((e) => {
+            const [escuro] = COR[e.chave]
+            const largura01 = e.semMaterial ? 0 : Math.max(2, Math.min(100, e.valor))
+            return (
+              <Pressable
+                key={e.chave}
+                onPress={() => setAberta(e)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  e.semMaterial
+                    ? `${tl(...ROTULO[e.chave])}: ${tl('sem sinal hoje', 'no signal today', 'sin senal hoy', 'nessun segnale oggi')}`
+                    : `${tl(...ROTULO[e.chave])}: ${e.valor} de 100`
+                }
+                style={({ pressed }) => [s.barraItem, pressed && { opacity: 0.6 }]}
+              >
+                <View style={s.barraCabeca}>
+                  <Text style={s.barraRotulo} numberOfLines={1}>{tl(...ROTULO[e.chave])}</Text>
+                  <Text style={[s.barraValor, { color: e.semMaterial ? TINTA_ROTULO : escuro }]}>
+                    {e.semMaterial ? '—' : e.valor}
+                  </Text>
+                </View>
+                <View style={s.barraTrilho}>
+                  <View style={[s.barraPreenche, { width: `${largura01}%`, backgroundColor: escuro }]} />
+                </View>
+              </Pressable>
+            )
+          })}
+        </View>
+      ) : (
       <View style={[s.grade, { width: largura }]}>
         {emocoesExibidas.map((e) => {
           const [escuro, claro] = COR[e.chave]
@@ -519,6 +566,7 @@ export default function ClimaEmocional({ transitos, transitosDoBackend, valoresG
           )
         })}
       </View>
+      )}
 
       {compacto ? null : (
       <Text style={s.nota}>
@@ -935,6 +983,14 @@ const s = StyleSheet.create({
   // não era usado em lugar nenhum, esses 12px eram código morto tolerado;
   // ligá-lo na Home os tornou reais, num rótulo que é para ler. Custa ~4px de
   // altura contra os 44 que o modo economiza.
+  // A vista em barras: uma linha por emoção, para quando o painel está estreito.
+  barras: { gap: 7, width: '100%' },
+  barraItem: {},
+  barraCabeca: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 3 },
+  barraRotulo: { fontSize: 14, color: TINTA_ROTULO, flex: 1, minWidth: 0 },
+  barraValor: { fontSize: 14, fontWeight: '700', flexShrink: 0 },
+  barraTrilho: { height: 5, borderRadius: 3, backgroundColor: '#232B3D', overflow: 'hidden' },
+  barraPreenche: { height: '100%', borderRadius: 3 },
   rotuloCompacto: { fontSize: 14, color: TINTA_ROTULO, fontWeight: '600', marginTop: 3, textAlign: 'center' },
   // ⚠️ Era #5c6477 — mais escuro ainda que o rótulo, e é a linha que diz que
   // estes números são leitura do céu e não medida da pessoa. A ressalva que

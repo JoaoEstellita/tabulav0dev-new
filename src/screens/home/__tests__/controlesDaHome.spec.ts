@@ -19,18 +19,38 @@ const HOME = limpar(join(__dirname, '..', 'HomeScreen.tsx'))
 const FAB = limpar(join(__dirname, '..', '..', '..', 'components', 'AstrologerFab.tsx'))
 
 describe('os controles da Home', () => {
-  it('Organizar e a troca de visão dividem uma linha', () => {
+  /**
+   * ⚠️ O "ORGANIZAR" SAIU, e este teste mudou de lado por isso.
+   *
+   * Ele reordenava três blocos — status, emoções e céu. Dois deles agora
+   * dividem a mesma linha, e lado a lado não existe "qual vem primeiro": o que
+   * sobrava para ordenar era um bloco só, e um controle que reordena uma lista
+   * de um item é ruído com cara de função.
+   *
+   * O motivo que juntou os dois numa linha continua valendo e está registrado
+   * no componente: eram ~44px de altura em controle antes de qualquer conteúdo
+   * aparecer. Com um controle só, isso deixa de ser um problema a resolver.
+   */
+  it('a barra de controles tem só a troca de visão', () => {
     expect(HOME, 'a barra de controles sumiu').toMatch(/styles\.controlesLinha/)
     const i = HOME.indexOf('styles.controlesLinha')
-    const bloco = HOME.slice(i, HOME.indexOf('<OrganizarHome', i))
-    expect(bloco, 'o Organizar saiu da barra').toMatch(/setOrganizandoHome\(true\)/)
-    expect(bloco, 'a troca de visão não está na mesma linha').toMatch(/onPress=\{alternarVisao\}/)
+    const bloco = HOME.slice(i, i + 1400)
+    expect(bloco, 'a troca de visão saiu da barra').toMatch(/onPress=\{alternarVisao\}/)
+    expect(
+      HOME,
+      'o Organizar voltou — ele reordena uma lista que agora tem um item só',
+    ).not.toMatch(/setOrganizandoHome\(true\)/)
   })
 
-  /** ⚠️ Ele controla o bloco de status: sem o bloco, não controlaria nada. */
-  it('a troca de visão só aparece com o bloco de status na tela', () => {
-    expect(HOME, 'o botão apareceria sem o bloco que ele controla')
-      .toMatch(/ordemDaHome\.includes\('status'\) \?/)
+  /**
+   * ⚠️ O BOTÃO AGORA COMANDA OS DOIS PAINÉIS — áreas e emocional — e por isso
+   * deixou de depender de um deles estar na ordem. A condicional
+   * `ordemDaHome.includes('status')` saiu junto com a reordenação.
+   */
+  it('a troca de visão comanda os dois painéis', () => {
+    expect(HOME, 'o painel duplo sumiu').toMatch(/styles\.painelDuplo/)
+    expect(HOME, 'o emocional deixou de seguir a vista escolhida')
+      .toMatch(/comoBarras=\{visaoDeStatus !== 'roda'\}/)
   })
 
   /**

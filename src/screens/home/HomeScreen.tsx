@@ -27,8 +27,6 @@ import RodaDeStatus from '../../components/RodaDeStatus'
 import { useVisaoDeStatus, proximaVisao } from '../../hooks/useVisaoDeStatus'
 import BarrasDeAreas from '../../components/BarrasDeAreas'
 import { T as TIPOGRAFIA_HOME } from '../../theme/tipografia'
-import { useOrdemDaHome } from '../../hooks/useOrdemDaHome'
-import OrganizarHome from '../../components/OrganizarHome'
 import ClimaEmocional from '../../components/ClimaEmocional'
 import type { EixoDaRoda } from '../../utils/geometriaDaRoda'
 import FraseDoDia from '../../components/FraseDoDia'
@@ -248,7 +246,6 @@ export default function HomeScreen() {
   const { openTour: openHomeTour } = useTabTour('tour_seen_home_v4', 'Home', buildHomeTour)
   const { width } = useWindowDimensions()
   const { visao: visaoDeStatus, alternar: alternarVisao } = useVisaoDeStatus()
-  const { ordem: ordemDaHome, mover: moverBloco, restaurar: restaurarOrdem } = useOrdemDaHome()
 
   /**
    * ⚠️ O BOTÃO ANUNCIA O DESTINO, não o estado atual. A primeira versão eram
@@ -278,7 +275,6 @@ export default function HomeScreen() {
     }
     return porVista[destino]
   }, [visaoDeStatus, language])
-  const [organizandoHome, setOrganizandoHome] = React.useState(false)
   const showDesktopScrollbar = Platform.OS === 'web' && width >= 1024
   const uiText = React.useCallback((text: string) => decodeUnicodeEscapes(text), [])
 
@@ -760,79 +756,124 @@ export default function HomeScreen() {
 
             ⚠️ O de visão só aparece com o bloco de status visível — ele
             controla aquele bloco, e sem ele não controlaria nada. */}
+        {/* ⚠️ O "ORGANIZAR" SAIU. Ele reordenava três blocos — status,
+            emoções e céu — e dois deles agora dividem a mesma linha: lado a
+            lado não existe "qual vem primeiro". O que sobrava para ordenar era
+            um bloco só, e um controle que reordena uma lista de um item é
+            ruído com cara de função. */}
         <View style={styles.controlesLinha}>
+          {/* ⚠️ SEM CONDICIONAL: o botão comanda os DOIS painéis, e eles estão
+              sempre na tela desde que a reordenação saiu. Antes ele dependia de
+              `ordemDaHome.includes('status')` — um botão que controlava um bloco
+              que podia não estar lá. */}
           <Pressable
-            onPress={() => setOrganizandoHome(true)}
+            onPress={alternarVisao}
             accessibilityRole="button"
-            accessibilityLabel={tl('Organizar a tela', 'Arrange the screen', 'Organizar la pantalla', 'Organizza lo schermo')}
+            accessibilityLabel={proximaVistaDoStatus.rotuloFalado}
             hitSlop={10}
             style={({ pressed }) => [
-              styles.organizarBtn,
+              styles.statusSeta,
               pressed && { backgroundColor: 'rgba(155,180,232,0.18)', borderColor: '#9BB4E8' },
             ]}
           >
-            <Ionicons name="swap-vertical" size={14} color="#C7D2E8" />
-            <Text style={styles.organizarTexto}>
-              {tl('Organizar', 'Arrange', 'Organizar', 'Organizza')}
-            </Text>
+            <Ionicons name={proximaVistaDoStatus.icone} size={14} color="#C7D2E8" />
+            <Text style={styles.statusSetaTexto}>{proximaVistaDoStatus.rotulo}</Text>
           </Pressable>
-
-          {/* ⚠️ O botão leva TEXTO, não só ícone. A primeira versão eram dois
-              ícones cinza de 15px, e ninguém descobriria que há outra visão
-              ali — ícone sozinho não diz o que faz nem que existe algo do
-              outro lado. Com a palavra do destino ("Fichas" / "Roda") ele
-              anuncia para onde vai. */}
-          {ordemDaHome.includes('status') ? (
-            <Pressable
-              onPress={alternarVisao}
-              accessibilityRole="button"
-              accessibilityLabel={proximaVistaDoStatus.rotuloFalado}
-              hitSlop={10}
-              style={({ pressed }) => [
-                styles.statusSeta,
-                pressed && { backgroundColor: 'rgba(155,180,232,0.18)', borderColor: '#9BB4E8' },
-              ]}
-            >
-              <Ionicons name={proximaVistaDoStatus.icone} size={14} color="#C7D2E8" />
-              <Text style={styles.statusSetaTexto}>{proximaVistaDoStatus.rotulo}</Text>
-            </Pressable>
-          ) : null}
         </View>
 
-        <OrganizarHome
-          visivel={organizandoHome}
-          ordem={ordemDaHome}
-          aoMover={moverBloco}
-          aoRestaurar={restaurarOrdem}
-          aoFechar={() => setOrganizandoHome(false)}
-          idioma={language}
-        />
+        {/* ⚠️ A ORDEM DA HOME É FIXA DE NOVO — e isso é uma reversão, não um
+            esquecimento.
+            
+            Ela foi reordenável por um tempo, com um botão "Organizar": três
+            blocos (status, emoções, céu) que a pessoa podia trocar de lugar. A
+            razão era boa — quem estuda o mapa quer o céu primeiro, quem abre de
+            manhã quer o significado — mas o painel de duas colunas tirou o chão
+            dela: status e emoções passaram a dividir a mesma linha, e lado a
+            lado não existe "qual vem primeiro". Sobrou um bloco para ordenar.
+            
+            O roteiro que a ordem protegia continua: do mais imediato ao mais
+            técnico. "Seu dia" responde a quem não quer mais nada, o painel diz
+            onde isso pega na vida e em que tom, e a roda natal com a grade
+            explicam de onde tudo saiu. */}
+        {/* ⚠️ ÁREAS E EMOCIONAL LADO A LADO, e não dois blocos empilhados.
+            É o mesmo céu em duas perguntas — o status diz ONDE o dia pega na
+            vida, os anéis dizem QUE TOM ele tende a ter — e vê-los juntos é o
+            que permite ler "Amor 4" junto com "Afeto 20" como uma coisa só.
 
-        {/* ⚠️ OS TRÊS BLOCOS SÃO RENDERIZADOS PELA ORDEM ESCOLHIDA.
-            Antes estavam escritos em sequência fixa aqui; agora saem de
-            `useOrdemDaHome`, e quem usa o app decide a sequência num toque.
+            ⚠️ A COLUNA DAS ÁREAS É MAIOR (1,5 contra 1), e isso saiu do
+            desenho e não do gosto: com metade da largura a roda cabe mas os
+            OITO RÓTULOS não — sobra um octógono de números sem nome, e o nome
+            é metade do que a roda diz. O emocional aguenta a coluna estreita
+            porque nunca teve mais do que rótulo e número.
 
-            A ordem padrão é emoções, áreas e céu: do mais imediato para o
-            mais técnico. As emoções se leem sem saber nada de astrologia, as
-            áreas dizem onde aquilo pega e o céu explica de onde tudo saiu.
-            Mas isso é UMA leitura e não A leitura — quem estuda o mapa quer o
-            céu primeiro, e agora troca num toque.
+            ⚠️ UM ALTERNADOR SÓ comanda os dois: a vista vale para a tela
+            inteira. Dois seletores para a mesma pergunta — "como quero ver
+            isto?" — seriam dois lugares para a mesma decisão.
 
-            ⚠️ "O seu dia" e o filtro de planetas NÃO entram na reordenação.
-            O primeiro é a única parte que responde sozinha a quem abre o app
-            de manhã — tirar do topo piora a tela para todo mundo. O segundo é
-            uma porta para outra tela, não uma leitura, e fecha a sequência.
+            ⚠️ A ORDEM ENTRE ELES DEIXOU DE SER ESCOLHÍVEL, junto com o botão
+            Organizar. Lado a lado não existe "qual vem primeiro": os dois vêm
+            ao mesmo tempo, que era o ponto de juntá-los. */}
+        <View style={styles.painelDuplo}>
+          <View style={styles.colunaAreas}>
+          {/* ⚠️ O STATUS vem DEPOIS da roda natal e da grade, e sem moldura,
+              assentando direto no fundo do app.
 
-            ⚠️ A GRADE não é um bloco separado: ela mora dentro de
-            `NatalChartWheelContent`, logo abaixo do círculo. Separar as duas
-            exigiria extrair a grade com todo o estado local dela — a mesma
-            mudança que já falhou três vezes neste projeto, sempre do mesmo
-            jeito: compila, renderiza e move a coisa errada. Roda e grade andam
-            juntas como "o céu", que é como elas se leem de qualquer forma. */}
-        {ordemDaHome.map((bloco) => (
-          <React.Fragment key={bloco}>
-            {bloco === 'emocoes' ? (
-              <>
+              A ordem de leitura fica: a frase diz o que muda hoje, a roda e a
+              grade mostram o céu que produziu isso, o status diz onde aquilo
+              pega na vida e as emoções dizem que tom o dia tende a ter. Do que
+              acontece para o que significa.
+
+              ⚠️ São DUAS rodas na mesma tela, e isso é deliberado: esta é a sua
+              VIDA em oito áreas; a de cima é o CÉU. Não são a mesma coisa em
+              escalas diferentes — por isso esta não tem moldura e aquela tem.
+
+              Só aparece com dado — um octógono vazio pareceria defeito. */}
+          {eixosDaRoda.length >= 3 ? (
+            <AnimatedMount>
+              <View {...aAreas}>
+                {/* ⚠️ UM ESPACO, DUAS VISOES. A roda e as fichas mostram os MESMOS
+                    oito numeros e viviam em lugares diferentes da mesma tela — a
+                    mesma informacao ocupando dois espacos e rolando duas vezes.
+
+                    A seta nao e decoracao: sem um alvo visivel, ninguem descobre
+                    que ha outra visao. Fica na linha do titulo, que e onde o olho
+                    ja passa antes de ler o conteudo. */}
+                {/* ⚠️ SEM CABEÇALHO. A linha existia só para segurar o botão de
+                    alternar visão, que subiu para a barra de controles — o que
+                    restava era um vão de 10px de margem acima da roda, que
+                    empurrava o conteúdo para baixo sem dizer nada. */}
+
+                {/* ⚠️ TRÊS VISTAS DO MESMO DADO, e as três saem de `eixosDaRoda`
+                    ou de `memoizedAreas` — nenhuma faz conta própria. Duas vistas
+                    que calculam o mesmo número por conta própria é como elas
+                    passam a discordar sem erro em lugar nenhum.
+
+                    Barras é o padrão de quem nunca escolheu: entrega os oito em
+                    quatro linhas de 20px, contra os ~390px da roda. Quem já
+                    trocou alguma vez tem a escolha gravada e não é surpreendido. */}
+                {visaoDeStatus === 'barras' ? (
+                  <BarrasDeAreas eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
+                ) : visaoDeStatus === 'roda' ? (
+                  <RodaDeStatus eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
+                ) : lifeAreasForDisplay ? (
+                  <View style={styles.lifeAreasGrid}>
+                    {memoizedAreas.map(({ name, normalizedArea, transitCount }) => (
+                      <AreaCardItem
+                        key={name}
+                        name={name}
+                        area={normalizedArea}
+                        factors={allLifeAreaFactors[name]}
+                        transitCount={transitCount}
+                        onPress={handleAreaPress}
+                      />
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            </AnimatedMount>
+          ) : null}
+          </View>
+          <View style={styles.colunaEmocoes}>
           {/* ⚠️ AS EMOÇÕES vêm depois do status: é o MESMO céu em outra
               pergunta. O status diz onde o dia pega na vida; estes anéis dizem
               que tom ele tende a ter.
@@ -896,71 +937,20 @@ export default function HomeScreen() {
                * da altura já veio da roda virar barras (~300px).
                */
               compacto
+              /**
+               * ⚠️ A VISTA VEM DE FORA, do mesmo alternador das áreas. Era o
+               * pedido: um botão só muda os dois painéis.
+               *
+               * Só a vista `roda` desenha os anéis. Em `barras` e `fichas` o
+               * emocional vira barra — oito fichas numa coluna de ~130px dariam
+               * células de 60px, onde o nome não cabe e o número fica sozinho.
+               */
+              comoBarras={visaoDeStatus !== 'roda'}
             />
           </AnimatedMount>
-              </>
-            ) : bloco === 'status' ? (
-              <>
-          {/* ⚠️ O STATUS vem DEPOIS da roda natal e da grade, e sem moldura,
-              assentando direto no fundo do app.
+          </View>
+        </View>
 
-              A ordem de leitura fica: a frase diz o que muda hoje, a roda e a
-              grade mostram o céu que produziu isso, o status diz onde aquilo
-              pega na vida e as emoções dizem que tom o dia tende a ter. Do que
-              acontece para o que significa.
-
-              ⚠️ São DUAS rodas na mesma tela, e isso é deliberado: esta é a sua
-              VIDA em oito áreas; a de cima é o CÉU. Não são a mesma coisa em
-              escalas diferentes — por isso esta não tem moldura e aquela tem.
-
-              Só aparece com dado — um octógono vazio pareceria defeito. */}
-          {eixosDaRoda.length >= 3 ? (
-            <AnimatedMount>
-              <View {...aAreas}>
-                {/* ⚠️ UM ESPACO, DUAS VISOES. A roda e as fichas mostram os MESMOS
-                    oito numeros e viviam em lugares diferentes da mesma tela — a
-                    mesma informacao ocupando dois espacos e rolando duas vezes.
-
-                    A seta nao e decoracao: sem um alvo visivel, ninguem descobre
-                    que ha outra visao. Fica na linha do titulo, que e onde o olho
-                    ja passa antes de ler o conteudo. */}
-                {/* ⚠️ SEM CABEÇALHO. A linha existia só para segurar o botão de
-                    alternar visão, que subiu para a barra de controles — o que
-                    restava era um vão de 10px de margem acima da roda, que
-                    empurrava o conteúdo para baixo sem dizer nada. */}
-
-                {/* ⚠️ TRÊS VISTAS DO MESMO DADO, e as três saem de `eixosDaRoda`
-                    ou de `memoizedAreas` — nenhuma faz conta própria. Duas vistas
-                    que calculam o mesmo número por conta própria é como elas
-                    passam a discordar sem erro em lugar nenhum.
-
-                    Barras é o padrão de quem nunca escolheu: entrega os oito em
-                    quatro linhas de 20px, contra os ~390px da roda. Quem já
-                    trocou alguma vez tem a escolha gravada e não é surpreendido. */}
-                {visaoDeStatus === 'barras' ? (
-                  <BarrasDeAreas eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
-                ) : visaoDeStatus === 'roda' ? (
-                  <RodaDeStatus eixos={eixosDaRoda} aoTocarEixo={abrirAreaDaRoda} />
-                ) : lifeAreasForDisplay ? (
-                  <View style={styles.lifeAreasGrid}>
-                    {memoizedAreas.map(({ name, normalizedArea, transitCount }) => (
-                      <AreaCardItem
-                        key={name}
-                        name={name}
-                        area={normalizedArea}
-                        factors={allLifeAreaFactors[name]}
-                        transitCount={transitCount}
-                        onPress={handleAreaPress}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-              </View>
-            </AnimatedMount>
-          ) : null}
-              </>
-            ) : (
-              <>
           {/* Céu de hoje: roda natal + trânsitos (a grade vem dentro) */}
           {transitData && (
             <View {...aWheel}>
@@ -989,10 +979,6 @@ export default function HomeScreen() {
             </AnimatedMount>
             </View>
           )}
-              </>
-            )}
-          </React.Fragment>
-        ))}
 
 
         {/* ⚠️ O FILTRO DE PLANETAS, agora como bloco próprio.
@@ -1518,6 +1504,28 @@ const styles = StyleSheet.create({
   },
   // O carimbo do cálculo: metadado, e o estilo diz isso — miúdo, apagado e
   // centrado, para quem procura achar e quem não procura não tropeçar.
+  /**
+   * As duas colunas do painel de status.
+   *
+   * ⚠️ `alignItems: 'flex-start'` e NÃO `stretch`: sem isso a coluna curta
+   * estica até a altura da outra e o conteúdo dela fica boiando no meio de um
+   * vão — exatamente o defeito que a grade já teve neste app.
+   */
+  painelDuplo: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    paddingHorizontal: 12,
+  },
+  // 1,5 contra 1: é a largura que a roda precisa para caber com os nomes.
+  colunaAreas: {
+    flex: 1.5,
+    minWidth: 0,
+  },
+  colunaEmocoes: {
+    flex: 1,
+    minWidth: 0,
+  },
   carimbo: {
     flexDirection: 'row',
     alignItems: 'center',

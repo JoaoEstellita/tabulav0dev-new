@@ -68,7 +68,15 @@ describe('ordem dos blocos da Home', () => {
     }
 
     expect(frase, '"Seu dia" vem ANTES de tudo').toBeLessThan(emocoes)
-    expect(status, 'o status vem depois das emoções').toBeGreaterThan(emocoes)
+    /**
+     * ⚠️ STATUS E EMOÇÕES DEIXARAM DE TER ORDEM ENTRE SI: eles dividem a mesma
+     * linha, em duas colunas. A sequência "emoções depois status" era do tempo
+     * em que um vinha abaixo do outro — lado a lado a pergunta não existe mais.
+     *
+     * O que a ordem ainda protege é o resto do roteiro, do imediato ao técnico.
+     */
+    expect(status, 'o painel de status saiu do topo').toBeLessThan(natal)
+    expect(emocoes, 'o emocional saiu do topo').toBeLessThan(natal)
     expect(natal, 'a roda natal e a grade fecham a leitura').toBeGreaterThan(status)
     expect(filtro, 'o filtro vem depois do céu').toBeGreaterThan(natal)
     expect(filtro, 'e antes dos banners').toBeLessThan(banners)
@@ -109,12 +117,22 @@ describe('ordem dos blocos da Home', () => {
    * falha silenciosa clássica: o controle existe, responde ao toque, grava a
    * preferência e não muda coisa alguma.
    */
-  it('os três blocos são renderizados pela ordem escolhida', () => {
-    expect(HOME, 'sem o hook não há ordem para seguir').toContain('useOrdemDaHome')
-    expect(HOME, 'os blocos voltaram a ser JSX fixo').toContain('ordemDaHome.map')
-    expect(HOME).toContain("bloco === 'emocoes'")
-    expect(HOME).toContain("bloco === 'status'")
-    expect(HOME, 'falta o botão que abre o organizador').toContain('<OrganizarHome')
+  /**
+   * ⚠️ A REORDENAÇÃO SAIU, e este teste mudou de lado com ela.
+   *
+   * Ela existia para três blocos: status, emoções e céu. Dois deles agora
+   * dividem uma linha — e lado a lado não há "qual vem primeiro". Sobrou um
+   * bloco para ordenar, e um organizador de lista com um item é ruído com cara
+   * de função.
+   *
+   * O que ele protegia continua protegido pelo teste de ordem acima: o roteiro
+   * vai do imediato ao técnico, e nada entra no meio.
+   */
+  it('status e emocional dividem o mesmo painel', () => {
+    expect(HOME, 'o painel de duas colunas sumiu').toContain('styles.painelDuplo')
+    expect(HOME, 'a coluna das áreas sumiu').toContain('styles.colunaAreas')
+    expect(HOME, 'a coluna do emocional sumiu').toContain('styles.colunaEmocoes')
+    expect(HOME, 'o organizador voltou para uma lista de um item').not.toContain('<OrganizarHome')
   })
 
   /**
@@ -124,10 +142,11 @@ describe('ordem dos blocos da Home', () => {
    * mais nada. Tirar do topo é a única reordenação que piora a tela para todo
    * mundo, inclusive para quem pediu para reordenar.
    */
-  it('"O seu dia" não entra na reordenação', () => {
+  it('"O seu dia" fica acima do painel, sozinho', () => {
     const frase = pos('<FraseDoDia')
-    const mapa = pos('ordemDaHome.map')
-    expect(frase, 'a frase caiu dentro do bloco reordenável').toBeLessThan(mapa)
+    const painel = pos('styles.painelDuplo')
+    expect(painel, 'o painel duplo não foi encontrado').toBeGreaterThan(-1)
+    expect(frase, 'a frase caiu dentro do painel de duas colunas').toBeLessThan(painel)
   })
 
   it('a grade continua morando dentro da roda', () => {
